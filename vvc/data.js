@@ -33,6 +33,7 @@ window.STUDY = {
 
     intra: {
       title: '인트라 예측',
+      card: { href: 'intra.html', label: '인트라 카드 보기 →' },
       short: ['67모드', 'WAIP', 'MRL', 'ISP', 'MIP', 'PDPC', 'CCLM', 'palette', 'IBC', 'BDPCM'],
       concept: '같은 그림 안에서 이미 복원된 이웃 샘플로 현재 블록을 예측한다. 이웃 샘플을 한 방향으로 늘이는 방향성(각도) 예측, 평면·DC 같은 매끈한 예측, 휘도로 색차를 예측하는 성분 간 예측 등이 있다.',
       tools: [

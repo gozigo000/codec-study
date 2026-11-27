@@ -241,6 +241,53 @@ svg.bt-icon .bt-ic-kid.out { fill: none; stroke: var(--block-stroke); stroke-das
   .sg-narrow { display: block; }
 }
 
+/* 인트라 그림 (intrafig.js) — 방향 모드 탐색기와 작은 계산기 */
+.if-sec + .if-sec { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border); }
+.if-sec > h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.if-sec > .sub-lead { margin-bottom: 10px; }
+.if-grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (min-width: 900px) { .if-grid2 { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; } }
+.if-svg svg { display: block; width: 100%; height: auto; max-height: 62vh; touch-action: manipulation; cursor: pointer; }
+svg .if-ref { fill: var(--surface-2); stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg .if-ref.used { fill: var(--step-fill); stroke: var(--block-stroke); }
+svg .if-ref.used.main { fill: var(--map-bg); stroke: var(--map-border); stroke-width: 1.5; }
+svg .if-blk { fill: var(--block-fill); stroke: var(--block-stroke); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .if-grid { fill: none; stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg .if-arrow { stroke: var(--arrow); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+svg .if-arrowhead { fill: var(--arrow); }
+svg .if-tap { fill: var(--warn-bg); stroke: var(--warn-fg); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg .if-tap.main { stroke-width: 2.5; }
+svg .if-pick { fill: var(--accent); fill-opacity: 0.85; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+svg .if-proj { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+svg .if-projpt { fill: var(--accent); }
+.if-key-pick { background: var(--accent); border-color: var(--accent); }
+.if-key-tap { background: var(--warn-bg); border: 2px solid var(--warn-fg); }
+.if-key-used { background: var(--map-bg); border-color: var(--map-border); }
+.if-key-ref { background: var(--surface-2); border-color: var(--border); }
+.if-hint { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+.if-ctl { padding-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+@media (min-width: 900px) { .if-grid2 .if-ctl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.if-presets { margin-top: 8px; }
+.if-info, .if-out { margin-top: 12px; }
+.if-info h4, .if-out h4 { margin: 14px 0 6px; font-size: 0.95rem; }
+.if-kv { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.if-kv th, .if-kv td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.if-kv th { width: 38%; font-weight: 600; color: var(--block-sub); background: var(--surface-2); }
+.if-kv tr:last-child th, .if-kv tr:last-child td { border-bottom: 0; }
+.if-note { margin: 8px 0 0; padding: 8px 10px; font-size: 0.9rem; line-height: 1.55; background: var(--surface-2); border-radius: 8px; }
+.if-chips .chips { margin-top: 6px; }
+.if-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.if-list li { min-width: 3.2em; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); text-align: center; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.if-list li .if-i { display: block; font-size: 12px; color: var(--muted); }
+.if-list li.on { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+.if-parts { display: block; width: auto; max-width: 100%; height: auto; margin: 8px 0 0; }
+svg .if-part { fill: var(--block-fill); stroke: var(--block-stroke); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .if-part.pred { fill: var(--accent-soft); stroke: var(--accent); }
+svg .if-plab { fill: var(--fg); font-weight: 700; paint-order: stroke; stroke: var(--block-fill); stroke-width: 3px; }
+@media (max-width: 720px) {
+  .if-kv th { width: 44%; }
+}
+
 #fig-notes { margin-top: 14px; }
 #fig-notes .note-list li { margin: 8px 0; }
 #fig-notes .chips { margin-top: 4px; }

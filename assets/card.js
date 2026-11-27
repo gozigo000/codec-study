@@ -113,6 +113,9 @@
     var host = $('overview-body');
     if (!host || !C.overview) { return; }
     var O = C.overview;
+    // 칸 이름은 단계마다 다를 수 있어 데이터의 labels가 덮어쓴다(없으면 분할 카드의 이름).
+    var LB = O.labels || {};
+    var lbSplits = LB.splits || '나누는 것', lbLevel = LB.level || '신호 수준', lbSyntax = LB.syntax || '구문 요소';
     var h = '';
     if (O.lead) { h += '<p class="part-lead">' + fmt(O.lead) + '</p>'; }
     h += '<ol class="ov-chain">';
@@ -125,9 +128,9 @@
         '<span class="ov-name">' + fmt(s.name) + '</span>' + (s.ko ? '<span class="ov-ko">' + fmt(s.ko) + '</span>' : '') +
         badgeHTML(s.check) + '</div>' +
         '<div class="ov-grid">' +
-          '<div><span class="ov-k">나누는 것</span>' + fmt(s.splits) + '</div>' +
-          '<div><span class="ov-k">신호 수준</span><span class="ov-level">' + fmt(s.level) + '</span></div>' +
-          (s.syntax && s.syntax.length ? '<div class="ov-syn"><span class="ov-k">구문 요소</span>' + s.syntax.map(codeName).join(' ') + '</div>' : '') +
+          '<div><span class="ov-k">' + esc(lbSplits) + '</span>' + fmt(s.splits) + '</div>' +
+          '<div><span class="ov-k">' + esc(lbLevel) + '</span><span class="ov-level">' + fmt(s.level) + '</span></div>' +
+          (s.syntax && s.syntax.length ? '<div class="ov-syn"><span class="ov-k">' + esc(lbSyntax) + '</span>' + s.syntax.map(codeName).join(' ') + '</div>' : '') +
         '</div>' +
         (s.note ? '<p class="ov-note">' + fmt(s.note) + '</p>' : '') + chipsHTML(s.refs) + '</li>';
     });
@@ -163,7 +166,10 @@
     var lead = $('figure-lead');
     if (lead && F.lead) { lead.innerHTML = fmt(F.lead); }
     var host = $('fig-host');
-    if (host && window.CARD_FIG && window.BlockTree) {
+    // 그림 엔진이 스스로 그리는 mount를 가지면 그것을, 아니면 블록 나무 부품을 쓴다.
+    if (host && window.CARD_FIG && typeof window.CARD_FIG.mount === 'function') {
+      figHandle = window.CARD_FIG.mount(host, kit);
+    } else if (host && window.CARD_FIG && window.BlockTree) {
       figHandle = window.BlockTree.mount(host, window.CARD_FIG, kit);
     }
     var notes = $('fig-notes');

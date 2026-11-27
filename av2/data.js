@@ -38,6 +38,7 @@ window.STUDY = {
 
     intra: {
       title: '인트라 예측',
+      card: { href: 'intra.html', label: '인트라 카드 보기 →' },
       short: ['13 YMode + AngleDelta', 'MRLS', 'IBP', 'DIP', 'CFL', 'MHCCP', 'palette(Y)', 'IntraBC', 'DPCM'],
       tools: [
         { name: 'YMode 13종 + AngleDelta', ko: '인트라 모드',
@@ -56,7 +57,7 @@ window.STUDY = {
           desc: '루마 방향 예측에서 각도가 90° 미만 또는 180° 초과이고 AngleDelta가 짝수이며 `mrl_index`가 0이면, 반대 방향(각도 ±180°) 예측을 하나 더 만들어 위치별 가중치(ibp_weights)로 섞는다. DC_PRED에도 IBP DC 과정이 있다.',
           refs: [['7.13.2.7', 'Directional intra prediction process', 19386], ['7.13.2.9', 'IBP weights process', 19674], ['7.13.2.12', 'IBP DC process', 19805]] },
         { name: 'DIP (Data driven intra prediction)', ko: '데이터 기반 인트라 예측',
-          desc: '위·왼쪽 참조 샘플을 평균 내 11개 특징값을 만들고, `dip_mode`가 고른 가중치 표(Dip_Weights)와 곱해 8×8 예측을 만든 뒤 블록 크기로 재표본화한다. `dip_transpose`로 위·왼쪽의 역할을 바꾼다.',
+          desc: '왼쪽 위 참조 샘플 1개와 위·왼쪽 참조를 평균 낸 5개씩으로 11개 특징값을 만들고, `dip_mode`가 고른 가중치 표(Dip_Weights)와 곱해 8×8 예측을 만든 뒤 블록 크기로 재표본화한다. `dip_transpose`로 위·왼쪽의 역할을 바꾼다. YMode가 DC_PRED인 블록에서만 쓴다.',
           refs: [['6.19.7.8', 'DIP mode info semantics', 14762], ['7.13.2.3', 'Data driven intra prediction process', 19265], ['7.13.2.4', 'DIP features process', 19280], ['7.13.2.5', 'DIP transform process', 19319], ['7.13.2.6', 'DIP resample process', 19344]] },
         { name: 'CFL (Chroma from Luma)', ko: '휘도로 색차 예측',
           desc: '복원 루마의 고주파 성분을 DC 예측 크로마에 더해 크로마를 예측한다. `cfl_index`가 CFL_EXPLICIT이면 alpha 부호·크기를 보내고, CFL_DERIVED_ALPHA이면 이웃 루마·크로마의 상관에서 alpha를 유도한다. 루마 다운샘플 필터는 `cfl_ds_filter_index`로 고른다.',
@@ -71,13 +72,12 @@ window.STUDY = {
           desc: '같은 프레임의 루프 필터 전 복원 샘플을 블록 벡터로 복사한다. 참조 범위는 가장 최근에 복호한 64×64 영역 4개(local area)와 현재·이전 슈퍼블록 행에서 local을 뺀 영역(global area)이다. `morph_pred`가 1이면 BAWP 과정으로 밝기를 주변에 맞춘다(morphological prediction).',
           refs: [['6.17.3.3', 'Intra block copy params semantics', 13641], ['6.19.5.4', 'Read intra block copy semantics', 14461], ['7.13.3.26', 'Build morphological prediction process', 22164]] },
         { name: 'DPCM', ko: '잔차 차분 누적',
-          desc: '`use_dpcm_y`(크로마는 `use_dpcm_uv`)가 1이면 역변환 뒤 잔차를 V_PRED면 세로로, 그 밖이면 가로로 누적 합산한다.',
+          desc: '무손실 블록에서 `use_dpcm_y`(크로마는 `use_dpcm_uv`)가 1이면 역변환 뒤 잔차를 V_PRED면 세로로, 그 밖이면 가로로 누적 합산한다.',
           refs: [['6.19.5.5', 'Read intra Y mode semantics', 14487], ['7.15.4', '2D inverse transform process', 23424]] }
       ],
       vvc: {
         names: '67 모드(planar·DC·angular) · WAIP · MRL · ISP · MIP · PDPC · CCLM · palette · IBC · BDPCM',
-        diff: '방향 모드가 "공칭 방향 + 3° 단위 AngleDelta" 구조이고 SMOOTH·PAETH가 있다. DIP는 MIP처럼 축소 특징 × 학습 행렬 → 업샘플 구조다. IBP(반대 방향 예측 혼합)와 MHCCP는 VVC에 대응 툴이 없다(MHCCP는 ECM의 CCCM 계열과 닮음). 팔레트는 루마만이다. 규격서에서 ISP·PDPC라는 툴은 찾지 못했다. DPCM은 VVC BDPCM과 같은 방향별 잔차 누적이지만, AV2는 역변환 뒤 Residual에 누적한다.',
-        check: 'DIP↔MIP, MHCCP↔CCCM 유사성과 DPCM↔BDPCM의 누적 위치 비교는 두 규격서를 대조해 확인한 것이 아니라 정리한 것임'
+        diff: '방향 모드가 "공칭 방향 + 3° 단위 AngleDelta" 구조이고 SMOOTH·PAETH가 있으며, 모드는 MPM 대신 이웃 결합 모드로 만든 61개 순서 목록의 번호로 보낸다. DIP는 MIP처럼 축소 특징 × 학습 가중치 → 업샘플 구조이지만 특징 11개·모드 6개·출력 8×8로 크기와 무관하다. PDPC라는 툴은 없고 IBP(반대 방향 예측 혼합)와 IBP DC가 위치별 가중치 보정 자리를 맡는다. ISP라는 툴도 없고, 인트라 블록의 변환 분할과 변환 블록 단위 예측이 같은 기능을 한다. MHCCP는 VVC에 없다(ECM의 CCCM과 같은 계열). 팔레트는 루마만이다. DPCM은 무손실 블록에서 역변환 뒤 Residual을 누적하고, VVC BDPCM은 변환 생략 블록에서 스케일링 과정의 계수를 누적한다.'
       }
     },
 
@@ -453,10 +453,12 @@ window.STUDY = {
       { cells: ['LF', '—', '변환 블록의 저주파 영역.'] },
       { cells: ['WHT', '—', 'Walsh Hadamard 변환(무손실 블록용).'] },
       { cells: ['ADST', '— (DST-VII 자리)', '비대칭 이산 사인 변환.'], check: 'DST-VII와 커널이 같은지 대조하지 않았음' },
-      { cells: ['SDP', '— (dual tree와 유사)', '크로마가 루마와 다른 분할을 쓸 수 있는 반분리 분할.'], check: 'dual tree와의 대응은 정리한 것임' },
-      { cells: ['CFL', '— (CCLM 자리)', '복원 루마로 크로마를 예측하는 인트라 툴.'], check: 'CCLM과의 대응은 정리한 것임' },
-      { cells: ['MHCCP', '— (대응 없음)', '다중 가설 교차 성분 예측.'] },
-      { cells: ['IBP', '— (대응 없음)', '한 블록에 두 인트라 예측을 섞는 인트라 양방향 예측.'] },
+      { cells: ['SDP', '— (dual tree와 유사)', '크로마가 루마와 다른 분할을 쓸 수 있는 반분리 분할.'] },
+      { cells: ['CFL', 'CCLM (모델 꼴은 다름)', '복원 루마로 크로마를 예측하는 인트라 툴. alpha를 보내거나 이웃에서 유도한다.'] },
+      { cells: ['MHCCP', '— (대응 없음, ECM CCCM 계열)', '다중 가설 교차 성분 예측.'] },
+      { cells: ['IBP', '— (PDPC 자리, 방식은 다름)', '한 블록에 두 인트라 예측을 섞는 인트라 양방향 예측.'] },
+      { cells: ['DIP', 'MIP (같은 구조 계열)', '특징값 × 학습 가중치로 8×8 예측을 만든 뒤 재표본화하는 데이터 기반 인트라 예측.'] },
+      { cells: ['DPCM', 'BDPCM (누적 자리 다름)', '무손실 블록의 잔차를 방향대로 누적하는 차분 부호화.'] },
       { cells: ['Compound prediction', 'bi-prediction', '두 참조(같을 수도 있음)의 예측을 섞는 인터 예측.'] },
       { cells: ['BAWP', '— (대응 없음)', '주변 샘플 관찰로 정한 스케일·오프셋으로 인터 예측을 고치는 블록 적응 가중 예측.'] },
       { cells: ['TIP', '— (대응 없음)', '시간 보간 예측(Temporally interpolated prediction).'] },
