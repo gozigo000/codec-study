@@ -1,0 +1,135 @@
+/* 인터 예측 그림 공용 스타일(assets/interfig.js) — 계산기 패널·결과 표·SVG 그림. 색은 study.css의 토큰을 쓴다. */
+:root {
+  --xf-a: #2f6fb0;
+  --xf-b: #c46a12;
+  --xf-ab: #7b52a8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --xf-a: #7fb0e0;
+    --xf-b: #f0a75a;
+    --xf-ab: #b993e0;
+  }
+}
+
+.xf-sec .xf-mount { margin-top: 4px; }
+.xf-ctl { padding-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+@media (min-width: 900px) { .xf-ctl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 380px) { .xf-ctl { grid-template-columns: minmax(0, 1fr); } }
+.xf-ctl-group { grid-column: 1 / -1; margin: 6px 0 -4px; font-size: 0.88rem; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--border); }
+.xf-ctl-row input {
+  font: inherit; font-size: 16px;
+  min-height: 44px; max-width: 100%; width: 100%;
+  padding: 6px 10px;
+  color: var(--fg); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.xf-ctl-row select { width: 100%; }
+.xf-presets { margin-top: 10px; }
+.xf-out { margin-top: 12px; }
+.xf-out h4 { margin: 16px 0 6px; font-size: 0.95rem; }
+.xf-fig { margin: 4px 0 10px; }
+
+/* 결과 표 */
+.xf-kv { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.xf-kv th, .xf-kv td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.xf-kv th { width: 38%; font-weight: 600; color: var(--block-sub); background: var(--surface-2); }
+.xf-kv tr:last-child th, .xf-kv tr:last-child td { border-bottom: 0; }
+@media (max-width: 720px) { .xf-kv th { width: 44%; } }
+.xf-tw { max-width: 100%; overflow-x: auto; margin: 10px 0 4px; border: 1px solid var(--border); border-radius: 8px; }
+.xf-tw:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.xf-grid { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.xf-cap { margin: 10px 0 0; font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+.xf-cap + .xf-tw { margin-top: 4px; }
+.xf-grid th, .xf-grid td { padding: 5px 8px; border-top: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.xf-grid.num td { text-align: right; }
+.xf-grid thead th { background: var(--surface-2); font-weight: 700; text-align: center; }
+.xf-grid tbody th { text-align: left; font-weight: 600; }
+.xf-grid tr.on th, .xf-grid tr.on td { background: var(--accent-soft); font-weight: 700; }
+.xf-grid td code, .xf-grid th code { background: none; padding: 0; }
+
+/* 목록·단계 */
+.xf-list li { min-width: 4.6em; }
+.xf-list li.xf-c-spatial { border-color: var(--xf-a); }
+.xf-list li.xf-c-temporal { border-color: var(--map-border); background: var(--map-bg); }
+.xf-list li.xf-c-hmvp { border-style: dashed; border-color: var(--xf-a); }
+.xf-list li.xf-c-pair { border-color: var(--xf-ab); }
+.xf-list li.xf-c-zero { color: var(--muted); }
+.xf-steps { margin: 10px 0 0; padding-left: 1.5em; font-size: 0.92rem; }
+.xf-steps li { margin: 2px 0; }
+
+/* 판정 */
+.xf-judges { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) { .xf-judges { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.xf-judge { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.xf-judge.on { border-color: var(--map-border); background: var(--map-bg); }
+.xf-judge h4 { margin: 0 0 6px !important; }
+.xf-verdict { font-weight: 700; }
+.xf-judge.on .xf-verdict { color: var(--fg); }
+.xf-judge.off .xf-verdict { color: var(--warn-fg); }
+.xf-conds { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; line-height: 1.5; }
+.xf-conds li { display: flex; gap: 6px; margin: 4px 0; }
+.xf-conds li.ng { font-weight: 700; color: var(--warn-fg); }
+.xf-mark { flex: none; width: 1.2em; text-align: center; }
+
+/* SVG */
+.xf-svg { display: block; max-width: 100%; height: auto; margin: 0 auto; touch-action: manipulation; }
+.xf-svg[data-click] { cursor: crosshair; }
+svg .xf-lab { fill: var(--fg); font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-linejoin: round; }
+svg .xf-lab-dim { fill: var(--muted); font-weight: 400; }
+svg .xf-outside { fill: var(--surface-2); stroke: none; }
+svg .xf-mer { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+svg .xf-ctu { stroke: var(--warn-fg); stroke-width: 1.5; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+svg .xf-cur { fill: var(--block-fill); fill-opacity: 0.6; stroke: var(--fg); stroke-width: 2; vector-effect: non-scaling-stroke; }
+svg .xf-colgrid { fill: none; stroke: var(--map-border); stroke-width: 1.5; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+svg .xf-colgrid.on { fill: var(--map-bg); fill-opacity: 0.7; }
+svg .xf-col { fill: var(--surface); stroke: var(--muted); stroke-width: 2; vector-effect: non-scaling-stroke; }
+svg .xf-col.on { fill: var(--map-border); stroke: var(--fg); }
+svg .xf-nb { stroke: var(--fg); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .xf-nb.on { fill: var(--xf-a); }
+svg .xf-nb.dup { fill: var(--warn-bg); stroke: var(--warn-fg); }
+svg .xf-nb.off { fill: var(--surface); stroke: var(--muted); stroke-dasharray: 2 2; }
+svg .xf-gb { fill: var(--xf-b); fill-opacity: 0.85; }
+svg .xf-ga { fill: var(--xf-a); }
+svg .xf-gb2 { fill: var(--xf-b); }
+svg .xf-gab { fill: var(--xf-ab); fill-opacity: 0.85; }
+svg .xf-gline { stroke: var(--bg); stroke-opacity: 0.55; stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg .xf-frame { fill: none; stroke: var(--fg); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .xf-sel { fill: none; stroke: var(--fg); stroke-width: 3; vector-effect: non-scaling-stroke; }
+svg .xf-selsb { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+svg .xf-mv { stroke: var(--xf-a); stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+svg .xf-mv0 { fill: var(--xf-a); }
+svg .xf-cp { fill: var(--xf-b); }
+svg .xf-cpmv { stroke: var(--xf-b); stroke-width: 3; vector-effect: non-scaling-stroke; }
+svg .xf-arrowhead { fill: var(--muted); }
+svg .xf-mv-head { fill: var(--xf-a); }
+svg .xf-cpmv-head { fill: var(--xf-b); }
+
+/* 범례 칸 */
+.xf-k-on { background: var(--xf-a); border-radius: 50%; }
+.xf-k-dup { background: var(--warn-bg); border: 1px solid var(--warn-fg); border-radius: 50%; }
+.xf-k-off { background: var(--surface); border: 1px dashed var(--muted); border-radius: 50%; }
+.xf-k-mer { background: var(--accent-soft); border: 1px dashed var(--accent); }
+.xf-k-col { background: var(--map-bg); border: 1px dashed var(--map-border); }
+.xf-k-a { background: var(--xf-a); }
+.xf-k-b { background: var(--xf-b); opacity: 0.85; }
+.xf-k-b2 { background: var(--xf-b); }
+.xf-k-ab { background: var(--xf-ab); }
+.xf-k-cp { background: var(--xf-b); border-radius: 50%; }
+.xf-k-mv { background: var(--xf-a); height: 4px; vertical-align: 3px; border: 0; }
+.xf-k-selsb { background: var(--accent-soft); border: 2px solid var(--accent); }
+.xf-fig .bt-lg { white-space: normal; }
+@media (min-width: 900px) {
+  .xf-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 22px; align-items: start; }
+  .xf-side .xf-ctl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xf-side .xf-out { margin-top: 0; }
+  .xf-side .xf-out > h4:first-child { margin-top: 0; }
+}
+@media (min-width: 900px) { .xf-side .xf-judges { grid-template-columns: minmax(0, 1fr); } }
+
+/* 좁은 화면 터치 대상 — 줄 안 링크(VVC 대응 표의 카드 링크, 머리말 근거 문서 링크)는 위아래 여백으로 누르는 범위만 44px까지 넓히고
+   같은 크기의 음수 여백으로 줄 배치는 그대로 둔다. 짧은 이름의 추적 단추는 폭도 44px 이상. */
+@media (max-width: 720px), (pointer: coarse) {
+  .vm-link, .card-page .guide a { padding: 12px 0; margin: -12px 0; }
+  .trace-table .trace-btn { min-width: 44px; }
+}

@@ -3,6 +3,8 @@
    window.CARD_FIG(그림 엔진, 있으면). refs는 [절 번호, 절 제목, md 행, 그 행에 있어야 할 낱말(선택), 문서 키(선택)]이며
    문서 키가 없으면 그 코덱 규격서다. 문서 키가 첨부 파일(docs의 file: true)을 가리키면 refs는
    [그 파일을 가리키는 규격 절, 파일 안 header 이름, 파일 행, 그 행의 표 이름, 문서 키]이고 칩은 `파일 · header · L행`으로 보이고 복사된다.
+   한눈에(overview)는 단계 줄(chain) 대신 또는 함께 구문 갈래 나무(tree)와 툴 묶음(groups — 툴마다 앵커 id)을 쓸 수 있고,
+   규격 추적(trace)은 filters가 있으면 항목의 tags로 거르는 단추 줄을 둔다.
    file://로 열어도 동작하도록 fetch·module을 쓰지 않는다. */
 (function () {
   'use strict';
@@ -109,6 +111,36 @@
 
   /* ---------- 1. 한눈에 ---------- */
 
+  // 구문 갈래 나무 — tree: {id, title, lead, nodes: [{cond, what, to, kids}]}. to는 같은 페이지 앵커(툴 칸)다.
+  function treeHTML(T) {
+    function nodes(list) {
+      return '<ul>' + list.map(function (n) {
+        return '<li><div class="ov-tn"><span class="ov-cond">' + fmt(n.cond) + '</span>' +
+          (n.what ? '<span class="ov-arrow" aria-hidden="true">→</span><span class="ov-what">' + fmt(n.what) + '</span>' : '') +
+          (n.to ? ' <a class="ov-jump" href="#' + esc(n.to) + '">' + esc(n.toLabel || '툴 보기') + '</a>' : '') + '</div>' +
+          (n.kids && n.kids.length ? nodes(n.kids) : '') + '</li>';
+      }).join('') + '</ul>';
+    }
+    return '<div class="ov-treebox"' + (T.id ? ' id="' + esc(T.id) + '"' : '') + '>' + (T.title ? '<h3 class="subhead">' + esc(T.title) + '</h3>' : '') +
+      (T.lead ? '<p class="sub-lead">' + fmt(T.lead) + '</p>' : '') + '<div class="ov-tree">' + nodes(T.nodes) + '</div>' + chipsHTML(T.refs) + '</div>';
+  }
+
+  // 툴 묶음 — groups: [{id, name, ko, lead, tools: [{id, name, ko, text, links: [{href, label}], refs, check}]}].
+  // 툴 id는 다른 카드가 링크하는 안정적인 앵커다.
+  function groupsHTML(G) {
+    return '<ol class="ov-groups">' + G.map(function (g, gi) {
+      return '<li class="ov-group" id="' + esc(g.id) + '"><h3 class="ov-gh"><span class="ov-no" aria-hidden="true">' + (gi + 1) + '</span>' +
+        '<span class="ov-name">' + fmt(g.name) + '</span>' + (g.ko ? '<span class="ov-ko">' + fmt(g.ko) + '</span>' : '') + '</h3>' +
+        (g.lead ? '<p class="ov-note">' + fmt(g.lead) + '</p>' : '') + '<div class="ov-tools">' + g.tools.map(function (t) {
+          return '<article class="ov-tool" id="' + esc(t.id) + '" aria-labelledby="' + esc(t.id) + '-h"><h4 class="ov-tname" id="' + esc(t.id) + '-h">' + fmt(t.name) +
+            (t.ko ? ' <span class="ov-ko">' + fmt(t.ko) + '</span>' : '') + badgeHTML(t.check) + '</h4><p>' + fmt(t.text) + '</p>' +
+            (t.links && t.links.length ? '<p class="ov-links">' + t.links.map(function (l) {
+              return '<a href="' + esc(l.href) + '">' + esc(l.label) + '</a>';
+            }).join('') + '</p>' : '') + chipsHTML(t.refs) + '</article>';
+        }).join('') + '</div></li>';
+    }).join('') + '</ol>';
+  }
+
   function renderOverview() {
     var host = $('overview-body');
     if (!host || !C.overview) { return; }
@@ -118,6 +150,13 @@
     var lbSplits = LB.splits || '나누는 것', lbLevel = LB.level || '신호 수준', lbSyntax = LB.syntax || '구문 요소';
     var h = '';
     if (O.lead) { h += '<p class="part-lead">' + fmt(O.lead) + '</p>'; }
+    if (O.tree) { h += treeHTML(O.tree); }
+    if (O.groups) { h += groupsHTML(O.groups); }
+    if (!O.chain) {
+      if (O.after) { h += '<p class="ov-after">' + fmt(O.after) + '</p>'; }
+      host.innerHTML = h;
+      return;
+    }
     h += '<ol class="ov-chain">';
     var no = 0;
     O.chain.forEach(function (s) {
@@ -201,13 +240,16 @@
     var host = $('trace-body');
     if (!host || !T) { return; }
     var h = (T.lead ? '<p class="part-lead">' + fmt(T.lead) + '</p>' : '') +
+      (T.filters ? '<div class="trace-filter" role="group" aria-label="툴 묶음으로 거르기">' + T.filters.map(function (f, i) {
+        return '<button type="button" class="tf-btn" data-filter="' + esc(f.id) + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' + esc(f.label) + '</button>';
+      }).join('') + '<span class="tf-count" aria-live="polite"></span></div>' : '') +
       '<div class="trace-grid"><div class="table-wrap trace-wrap"><table class="data trace-table"><thead><tr>' +
       '<th scope="col">이름</th><th scope="col">종류</th><th scope="col">놓인 곳</th><th scope="col">한 줄 뜻</th></tr></thead><tbody>';
     T.groups.forEach(function (g) {
       h += '<tr class="trace-group"><th colspan="4" scope="colgroup">' + esc(g.title) + '</th></tr>';
       g.items.forEach(function (it) {
         traceItems[it.id] = it;
-        h += '<tr class="trace-row" data-id="' + esc(it.id) + '">' +
+        h += '<tr class="trace-row" data-id="' + esc(it.id) + '"' + (it.tags ? ' data-tags=" ' + esc(it.tags.join(' ')) + ' "' : '') + '>' +
           '<td data-label="이름"><button type="button" class="trace-btn" aria-expanded="false" aria-controls="trace-panel" data-id="' + esc(it.id) + '">' +
           codeName(it.name) + '</button></td>' +
           '<td data-label="종류">' + (it.kind === 'var' ? '변수' : '구문 요소') + '</td>' +
@@ -218,6 +260,13 @@
     h += '</tbody></table></div>' +
       '<aside class="trace-panel" id="trace-panel" aria-live="polite"><p class="empty">왼쪽 표에서 이름을 누르면 구문·의미·과정이 여기에 모입니다.</p></aside></div>';
     host.innerHTML = h;
+    if (T.filters) {
+      host.querySelector('.trace-filter').addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('.tf-btn');
+        if (b) { filterTrace(b.getAttribute('data-filter')); }
+      });
+      filterTrace(T.filters[0].id);
+    }
     host.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.trace-btn, .trace-row');
       if (!b) { return; }
@@ -228,6 +277,33 @@
     });
     if (mqNarrow.addEventListener) { mqNarrow.addEventListener('change', placeTrace); }
     else if (mqNarrow.addListener) { mqNarrow.addListener(placeTrace); }
+  }
+
+  // 첫 거르개는 전부 보인다. 그 밖은 tags에 그 id가 든 행만 남기고, 남은 행이 없는 묶음 머리는 숨긴다.
+  function filterTrace(id) {
+    var F = C.trace.filters, all = id === F[0].id, shown = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.trace-row'), function (r) {
+      var on = all || (r.getAttribute('data-tags') || '').indexOf(' ' + id + ' ') >= 0;
+      r.hidden = !on;
+      if (on) { shown++; }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('tr.trace-group'), function (g) {
+      var n = g.nextElementSibling, any = false;
+      while (n && !n.classList.contains('trace-group')) {
+        if (n.classList.contains('trace-row') && !n.hidden) { any = true; }
+        n = n.nextElementSibling;
+      }
+      g.hidden = !any;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tf-btn'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-filter') === id ? 'true' : 'false');
+    });
+    var cnt = document.querySelector('.tf-count');
+    if (cnt) { cnt.textContent = shown + '개'; }
+    if (traceCur) {
+      var cur = document.querySelector('.trace-row[data-id="' + traceCur + '"]');
+      if (cur && cur.hidden) { closeTrace(); }
+    }
   }
 
   function tracePanelHTML(it) {
@@ -269,6 +345,8 @@
   function openTrace(id, user) {
     var it = traceItems[id];
     if (!it) { return; }
+    var row0 = document.querySelector('.trace-row[data-id="' + id + '"]');
+    if (row0 && row0.hidden && C.trace.filters) { filterTrace(C.trace.filters[0].id); }
     traceCur = id;
     var panel = $('trace-panel');
     panel.innerHTML = tracePanelHTML(it);

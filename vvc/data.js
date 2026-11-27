@@ -73,6 +73,7 @@ window.STUDY = {
 
     inter: {
       title: '인터 예측',
+      card: { href: 'inter.html', label: '인터 카드 보기 →' },
       short: ['merge(HMVP)', 'MMVD', 'AMVP·AMVR·SMVD', 'affine', 'SbTMVP', 'DMVR', 'BDOF', 'PROF', 'GPM', 'CIIP', 'BCW'],
       concept: '이미 복호된 다른 그림(참조 그림)에서 움직임 벡터만큼 옮긴 블록을 가져와 예측한다. 움직임 벡터는 이웃 블록의 벡터로 예측 후보를 만들고 차이만 보내며, 두 참조를 섞는 양방향 예측과 복호기 쪽에서 벡터를 다듬는 기법이 함께 쓰인다.',
       tools: [

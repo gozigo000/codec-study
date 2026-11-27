@@ -83,19 +83,20 @@ window.STUDY = {
 
     inter: {
       title: '인터 예측',
+      card: { href: 'inter.html', label: '인터 카드 보기 →' },
       short: ['RefStackMv + DRL', 'ref MV bank', 'warp(LOCAL·DELTA·EXTEND)', 'global motion', 'TIP', 'refinemv', 'optflow', 'BAWP', 'CWP', 'wedge·diffwtd', 'inter-intra'],
       tools: [
         { name: 'MV 후보 stack + DRL', ko: '움직임 벡터 예측 목록',
           desc: '단일 후보 목록 `RefStackMv`(최대 MAX_REF_MV_STACK_SIZE = 6)를 공간 이웃 scan, 시간 후보, 유도 후보, ref MV bank로 채우고, `drl_mode` 비트를 되풀이해 후보(RefMvIdx)를 고른다(DRL = Dynamic Reference List). 단일 예측 YMode는 NEARMV·GLOBALMV·NEWMV·WARPMV·WARP_NEWMV, 복합 예측은 NEAR_NEARMV·NEAR_NEWMV·NEW_NEARMV·GLOBAL_GLOBALMV·NEW_NEWMV·JOINT_NEWMV다. `DrlReorder`로 후보 정렬 여부를 정한다.',
           refs: [['7.12.2', 'Find MV stack process', 17614], ['6.19.7.7', 'Read drl idx semantics', 14752], ['6.19.7.5', 'Inter block mode info semantics', 14680]] },
         { name: 'Ref MV bank', ko: '최근 MV 은행',
-          desc: '`enable_refmvbank`이면 최근 쓰인 움직임 벡터를 참조별 은행(REF_MV_BANK_SIZE = 4)에 쌓아 두고 후보 목록을 채우는 데 쓴다.',
+          desc: '`enable_refmvbank`이면 블록마다 쓴 움직임 벡터를 참조 조합별 은행 9개(BANK_REFS_PER_FRAME) 중 하나에 각 4개(REF_MV_BANK_SIZE)까지 쌓아 두고, 후보 목록을 정렬한 뒤 채우는 데 쓴다.',
           refs: [['6.4.6', 'Sequence inter config semantics', 11463], ['7.12.2.21', 'Fill mvp from ref mv bank process', 18733], ['6.19.2.2', 'Reset reference motion vector bank function semantics', 14304]] },
         { name: 'Motion field estimation', ko: '시간 움직임 필드 투영',
           desc: '`use_ref_frame_mvs`이면 참조 프레임들에 저장된 MV를 프레임 거리로 선형 투영해 8×8 격자의 움직임 필드를 참조 프레임마다 만든다. 시간 후보(temporal scan)와 TIP가 이 필드를 쓴다.',
           refs: [['7.9', 'Motion field estimation process', 16312], ['7.12.2.7', 'Temporal scan process', 17962], ['7.22', 'Motion field motion vector storage process', 26097]] },
         { name: 'MVD 부호화 (JOINT_NEWMV·AMVD·정밀도)', ko: '움직임 벡터 차',
-          desc: 'MVD는 `mv_joint`와 shell 클래스(`shell_set`, `shell_class` 등)로 크기를 나눠 부호화한다. JOINT_NEWMV는 두 참조 프레임까지의 거리를 함께 쓰는 결합 MVD 모드이고(`jmvd_scale_mode`), `use_amvd`는 asymmetric MVD를 쓴다. MV 정밀도는 프레임 기본값(FrameMvPrecision)이나 블록별 `pb_mv_precision`으로 정하며(`enable_flex_mvres`), MVD 부호를 유도할 수도 있다(`enable_mvd_sign_derive`).',
+          desc: 'MVD는 두 성분 크기의 합을 shell 클래스(`shell_set`, `shell_class`)와 offset으로, 작은 성분과 그 위치를 `col_mv_greater`·`col_mv_index`로 부호화한다. `use_amvd`(AMVD)면 `mv_joint`와 성분별 `amvd_index`로 정해진 크기 표에서 고른다. JOINT_NEWMV는 먼 참조의 MVD만 보내고 가까운 참조 쪽은 두 참조까지의 거리 비로 늘여 쓴다(`jmvd_scale_mode`로 ×2·/2). MV 정밀도는 프레임 기본값(FrameMvPrecision)이나 블록별 `pb_mv_precision`으로 정하며(`enable_flex_mvres`), MVD 부호를 유도할 수도 있다(`enable_mvd_sign_derive`).',
           refs: [['5.20.7.13', 'Assign MV syntax', 8411], ['6.19.7.18', 'MV semantics', 15033], ['6.19.7.5', 'Inter block mode info semantics', 14680], ['6.4.6', 'Sequence inter config semantics', 11463]] },
         { name: 'Skip mode', ko: '스킵 모드',
           desc: '`skip_mode`가 1이면 복합 예측에 해당하는 기본 설정을 쓰고 모드 정보 대부분을 생략한다. 프레임 단위 설정은 skip mode params가 정한다.',
@@ -107,10 +108,10 @@ window.STUDY = {
           desc: 'motion_mode가 LOCALWARP이면 이웃 블록 표본(find warp samples)으로 블록의 warp 파라미터를 추정하고, DELTAWARP는 예측한 warp 파라미터에 차이(`warp_delta_param_*`)를 더하며(4 또는 6 파라미터), EXTENDWARP는 블록 MV로 확장 추정한다. WARPMV·WARP_NEWMV 모드는 warp 후보(`warp_idx`)를 쓴다. 샘플 예측은 block warp 과정이 한다. motion_mode 값은 SIMPLE·INTERINTRA·LOCALWARP·DELTAWARP·EXTENDWARP다.',
           refs: [['6.19.7.13', 'Read motion mode semantics', 14943], ['6.19.7.6', 'Read warp delta semantics', 14746], ['7.12.3', 'Find warp samples process', 18894], ['7.13.3.23', 'Warp estimation process', 21719], ['7.13.3.24', 'Extend warp estimation process', 21859], ['7.13.3.19', 'Block warp process', 21361]] },
         { name: 'TIP (Temporally interpolated prediction)', ko: '시간 보간 예측',
-          desc: '가장 가까운 과거·미래 참조(ClosestPast, ClosestFuture) 사이로 투영한 움직임 필드로 현재 프레임 위치의 예측을 만든다. TIP_FRAME_AS_REF이면 블록이 TIP_FRAME을 참조로 고를 수 있고, TIP_FRAME_AS_OUTPUT이면 프레임 전체를 TIP 블록으로 만든다(OBU_LEADING_TIP·OBU_REGULAR_TIP). 구멍 채우기(`allow_tip_hole_fill`), 전역 오프셋(TipGlobalMv), 두 참조 가중치(`tip_global_wtd_index`)가 있다.',
+          desc: '가장 가까운 과거·미래 참조(ClosestPast, ClosestFuture — 미래 참조가 없으면 두 번째로 가까운 과거) 사이로 투영한 움직임 필드로 현재 프레임 위치의 예측을 만든다. TIP_FRAME_AS_REF이면 블록이 TIP_FRAME을 참조로 고를 수 있고, TIP_FRAME_AS_OUTPUT이면 프레임 전체를 TIP 블록으로 만든다(OBU_LEADING_TIP·OBU_REGULAR_TIP). 구멍 채우기(`allow_tip_hole_fill`), 전역 오프셋(TipGlobalMv), 두 참조 가중치(`tip_global_wtd_index`)가 있다.',
           refs: [['7.10', 'Setup TIP motion field process', 17094], ['7.10.6', 'Build TIP process', 17358], ['7.13.3.2', 'Predict TIP process', 20209], ['6.17.2', 'Frame header info semantics', 13110]] },
         { name: 'Refine MV', ko: '복호기 측 MV 다듬기',
-          desc: '`use_refinemv`가 1이면 16×16 이하 단위로, 두 참조 블록 간 SAD가 가장 작은 정수 오프셋을 탐색해 움직임 벡터를 다듬는다. TIP 블록에도 쓸 수 있다(`enable_tip_refinemv`).',
+          desc: '`use_refinemv`가 1이면(현재 프레임 양쪽에 같은 거리의 두 참조) 16×16 이하 단위로, L0에 더하고 L1에서 빼는 대칭 정수 오프셋(±2) 중 두 참조 블록 간 SAD가 가장 작은 것을 찾아 움직임 벡터를 다듬는다. TIP 블록에도 쓸 수 있다(`enable_tip_refinemv`).',
           refs: [['7.13.3.3', 'Predict refine mv process', 20258], ['7.13.3.6', 'Search refine mv process', 20383]] },
         { name: 'Optical flow refinement', ko: '광류 MV 갱신',
           desc: '복합 예측 블록에서 루마 4×4 또는 8×8 서브블록마다 광류로 MV를 다시 구하고(OpflMvs), 그 MV로 서브블록을 다시 움직임 보상한다. 사용 방식은 `enable_opfl_refine`(REFINE_NONE·SWITCHABLE·ALL·AUTO)과 블록의 `use_optflow`가 정한다.',
@@ -133,8 +134,7 @@ window.STUDY = {
       ],
       vvc: {
         names: 'merge(HMVP) · AMVP · MMVD · SMVD · affine · SbTMVP · DMVR · BDOF · PROF · GPM · CIIP · BCW · 명시적 WP',
-        diff: 'merge와 AMVP로 나뉜 VVC와 달리 한 후보 stack에서 NEARMV(그대로)·NEWMV(MVD 추가)로 고른다. affine에 해당하는 것은 warp 계열, GPM은 wedge·diffwtd 마스크, CIIP는 inter-intra, BCW는 CWP, DMVR은 refine MV에 가깝다. 광류는 VVC BDOF가 샘플 보정값을 더하는 것과 달리 서브블록 MV를 새로 구해 다시 보상한다. TIP, global motion, BAWP는 VVC에 대응 툴이 없다.',
-        check: 'warp↔affine, wedge/diffwtd↔GPM, CWP↔BCW, refine MV↔DMVR 대응은 기능 유사성에 따른 정리이며 두 규격서에서 동등성을 대조하지 않았음'
+        diff: 'merge와 AMVP로 나뉜 VVC와 달리 한 후보 stack에서 NEARMV(그대로)·NEWMV(MVD 추가)로 고른다. affine 자리는 warp 계열이 맡지만 모델이 6-파라미터 행렬이고, 최소제곱·delta·연장으로 얻으며, 8×8마다 샘플별 위상 필터로 예측한다(VVC는 CPMV, 4×4 서브블록 MV + PROF). GPM 자리는 wedge·diffwtd 마스크로, 복합 블록의 두 예측을 0..64 가중으로 섞는다(VVC는 merge 후보 둘, 0..8 가중). CIIP 자리는 inter-intra(인트라 4모드, 위치별 가중), BCW 자리는 CWP(/16 가중, 참조가 같은 쪽이면 바깥으로 늘이는 값 포함)다. refine MV는 DMVR처럼 거리 대칭 복합에서 ±2 정수 대칭 탐색을 하지만 부분 샘플 보정이 없다. 광류는 VVC BDOF가 샘플 보정값을 더하는 것과 달리 서브블록 MV를 새로 구해 다시 보상한다. TIP, global motion, BAWP는 VVC에 대응 툴이 없다. 행별 조문 대조는 인터 카드의 VVC 대응 표에 있다.'
       }
     },
 
@@ -422,7 +422,7 @@ window.STUDY = {
       { cells: ['Bridge frame', '— (대응 없음)', '참조 프레임 하나를 같거나 낮은 해상도로 복사해 저장하는 비출력 인터 프레임.'] },
       { cells: ['BRU', '— (대응 없음)', '기존 참조 프레임의 일부만 갱신(backwards reference update).'] },
       { cells: ['Reference frame', 'reference picture', '이전에 복호한 프레임과 그 부가 정보를 담는 저장 영역(슬롯).'] },
-      { cells: ['Reference', 'reference index', '참조 프레임에 대응되는 태그.'], check: '태그와 RPL 인덱스의 대응은 정리한 것임' },
+      { cells: ['Reference', 'reference index', '참조 프레임에 대응되는 태그(0..6). 참조 슬롯을 점수로 줄 세운 한 목록의 번호라 VVC처럼 두 리스트(L0·L1)로 나뉘지 않고, 복합 예측도 같은 목록에서 둘을 고른다.'] },
       { cells: ['Long-term reference frame', 'long-term reference picture (LTRP)', 'long_term_id_plus_1로 장기 id가 붙은 참조. 키 프레임만 될 수 있다.'] },
       { cells: ['Layer', 'layer', 'obu_xlayer_id·obu_mlayer_id·obu_tlayer_id가 모두 같은 OBU 집합.'], check: 'VVC layer는 nuh_layer_id 하나로 정해져 범위가 다름' },
       { cells: ['Extended layer', '— (대응 없음)', 'obu_xlayer_id가 같은 OBU 집합 — 독립 스트림 단위.'] },

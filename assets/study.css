@@ -615,6 +615,10 @@ body.flbar-on .copybox { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); 
 
 /* 바닥의 고지 한 줄 — 전문은 첫 화면에 있다. */
 .page-foot .foot-notice { margin: 6px 0 0; }
+/* 좁은 화면·터치: 줄 안 링크라 위아래 여백으로 누르는 범위만 44px 이상으로 넓히고, 같은 크기의 음수 여백으로 줄 배치는 그대로 둔다. */
+@media (max-width: 720px), (pointer: coarse) {
+  .page-foot .foot-notice a { padding: 13px 0; margin: -13px 0; }
+}
 
 /* 첫 화면 */
 .home-tracks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }

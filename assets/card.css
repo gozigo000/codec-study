@@ -392,3 +392,43 @@ tr.trace-detail .trace-panel { border-radius: 0 0 10px 10px; box-shadow: none; b
   .vm-table td:first-child { min-width: 7.5em; font-weight: 700; }
   .vm-table td:last-child { width: 30%; }
 }
+
+/* 1. 한눈에 — 구문 갈래 나무와 툴 묶음(앵커 id를 가진 툴 칸) */
+.ov-treebox { margin: 0 0 22px; }
+.ov-treebox > .subhead { margin-top: 0; }
+.ov-tree { padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); overflow-x: auto; }
+.ov-tree ul { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--border); }
+.ov-tree > ul { padding-left: 0; border-left: 0; }
+.ov-tree li { margin: 6px 0; }
+.ov-tree li li { position: relative; }
+.ov-tree li li::before { content: ''; position: absolute; left: -18px; top: 0.9em; width: 12px; border-top: 2px solid var(--border); }
+.ov-tn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; line-height: 1.6; }
+.ov-cond code { font-weight: 700; }
+.ov-arrow { color: var(--muted); }
+.ov-what { color: var(--block-sub); }
+.ov-jump { font-size: 0.9rem; font-weight: 600; white-space: nowrap; }
+.ov-groups { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.ov-group { scroll-margin-top: calc(var(--nav-h) + 12px); }
+.ov-gh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 6px; font-size: 1.05rem; }
+.ov-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 900px) { .ov-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ov-tool { padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); }
+.ov-tool:target { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.ov-tname { margin: 0 0 4px; font-size: 1rem; }
+.ov-tool > p { margin: 0 0 6px; }
+.ov-links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.92rem; font-weight: 600; }
+
+/* 3. 규격 추적 — 툴 묶음 거르개 */
+.trace-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.tf-btn {
+  min-height: 44px; padding: 0 14px; font: inherit; font-size: 0.92rem;
+  color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
+}
+.tf-btn:hover { border-color: var(--accent); }
+.tf-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 700; }
+.tf-count { font-size: 0.88rem; color: var(--muted); }
+table.data tr[hidden] { display: none !important; }
+@media (max-width: 720px), (pointer: coarse) {
+  .ov-links a, .ov-jump { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+  .ov-links { gap: 0 10px; }
+}
