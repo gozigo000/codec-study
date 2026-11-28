@@ -127,9 +127,44 @@ svg .xf-cpmv-head { fill: var(--xf-b); }
 }
 @media (min-width: 900px) { .xf-side .xf-judges { grid-template-columns: minmax(0, 1fr); } }
 
-/* 좁은 화면 터치 대상 — 줄 안 링크(VVC 대응 표의 카드 링크, 머리말 근거 문서 링크)는 위아래 여백으로 누르는 범위만 44px까지 넓히고
-   같은 크기의 음수 여백으로 줄 배치는 그대로 둔다. 짧은 이름의 추적 단추는 폭도 44px 이상. */
+/* 변환 그림(역변환 카드) — 변환 블록 배치·계수 영역·기저 선·잔차 블록·LFNST 자리 */
+svg .tf-none { fill: var(--surface-2); }
+svg .tf-tb { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .tf-tbmid { fill: var(--map-bg); stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .tf-unit { fill: none; stroke: var(--fg); stroke-width: 2.5; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+svg .tf-tb0 { fill: var(--surface); stroke: var(--block-stroke); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+svg .tf-maxline { stroke: var(--warn-fg); stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
+svg .tf-zero { fill: var(--surface-2); }
+svg .tf-nz { fill: var(--xf-a); fill-opacity: 0.35; stroke: var(--xf-a); stroke-width: 2; vector-effect: non-scaling-stroke; }
+svg .tf-grid { stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg .tf-axis { stroke: var(--muted); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+svg .tf-plot { fill: var(--surface); stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg .tf-curve { stroke: var(--xf-a); stroke-width: 2; vector-effect: non-scaling-stroke; }
+svg .tf-stem { stroke: var(--xf-a); stroke-opacity: 0.35; stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg .tf-dot { fill: var(--xf-a); }
+svg .tf-pos { fill: var(--xf-b); }
+svg .tf-neg { fill: var(--xf-a); }
+svg .tf-in { fill: var(--xf-b); fill-opacity: 0.45; }
+svg .tf-out { fill: var(--xf-a); fill-opacity: 0.35; }
+svg .tf-out2 { fill: var(--xf-ab); fill-opacity: 0.4; }
+svg .tf-sb { fill: none; stroke: var(--fg); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.tf-k-tb { background: var(--accent-soft); border-color: var(--accent); }
+.tf-k-mid { background: var(--map-bg); border-color: var(--accent); }
+.tf-k-tb0 { background: var(--surface); border-style: dashed; }
+.tf-k-nz { background: color-mix(in srgb, var(--xf-a) 35%, var(--surface)); border-color: var(--xf-a); }
+.tf-k-zero { background: var(--surface-2); }
+.tf-k-dot { background: var(--xf-a); border-radius: 50%; }
+.tf-k-pos { background: var(--xf-b); }
+.tf-k-neg { background: var(--xf-a); }
+.tf-k-in { background: color-mix(in srgb, var(--xf-b) 45%, var(--surface)); }
+.tf-k-out { background: color-mix(in srgb, var(--xf-a) 35%, var(--surface)); }
+.tf-k-out2 { background: color-mix(in srgb, var(--xf-ab) 40%, var(--surface)); }
+.tf-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 560px) { .tf-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tf-fig { margin: 0; }
+.tf-fig figcaption { margin: 0 0 4px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+
+/* 짧은 이름의 추적 단추는 좁은 화면·터치에서 폭도 44px 이상. */
 @media (max-width: 720px), (pointer: coarse) {
-  .vm-link, .card-page .guide a { padding: 12px 0; margin: -12px 0; }
   .trace-table .trace-btn { min-width: 44px; }
 }

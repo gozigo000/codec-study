@@ -615,9 +615,12 @@ body.flbar-on .copybox { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); 
 
 /* 바닥의 고지 한 줄 — 전문은 첫 화면에 있다. */
 .page-foot .foot-notice { margin: 6px 0 0; }
-/* 좁은 화면·터치: 줄 안 링크라 위아래 여백으로 누르는 범위만 44px 이상으로 넓히고, 같은 크기의 음수 여백으로 줄 배치는 그대로 둔다. */
+/* 좁은 화면·터치: 글줄 안 링크(바닥 고지, 머리말 근거 문서, 첫 화면 출처, 구조 설명·용어표의 VVC 쪽 링크, 지도 패널의 VVC 대응 링크,
+   카드의 VVC 대응 표 링크)는 위아래 여백으로 누르는 범위만 44px 이상으로 넓히고, 같은 크기의 음수 여백으로 보이는 모양과 줄 배치는 그대로 둔다. */
 @media (max-width: 720px), (pointer: coarse) {
   .page-foot .foot-notice a { padding: 13px 0; margin: -13px 0; }
+  .guide a, .src-list a, #bitstream-body p > a, #term-table td > a, .vvc-map > a, .vm-link { padding: 12px 0; margin: -12px 0; }
+  #term-table td > a { padding: 12px; margin: -12px; }
 }
 
 /* 첫 화면 */

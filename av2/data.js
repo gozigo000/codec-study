@@ -140,10 +140,11 @@ window.STUDY = {
 
     transform: {
       title: '역변환',
+      card: { href: 'transform.html', label: '역변환 카드 보기 →' },
       short: ['DCT·ADST·FDST·IDT 16유형', 'TX partition', 'IST', 'DDT', 'CCTX', 'FSC', 'WHT(무손실)'],
       tools: [
         { name: '1차 변환 (TX_TYPES 16종)', ko: 'primary transform',
-          desc: '1-D 커널 DCT, ADST, FDST, IDT(항등)의 행·열 조합으로 16가지 2-D 변환 유형을 만든다. 변환 크기는 TX_4X4~TX_64X64(정사각·직사각 25종)이며, 1-D 행렬 변환은 32점까지 정의되어 있고 64 크기는 저주파 32개 계수만 쓴다. 변환 유형은 루마에서만 읽고 크로마는 대응 루마 블록의 유형을 쓰며, `enable_chroma_dctonly`이면 크로마는 DCT만 쓴다.',
+          desc: '1-D 커널 DCT, ADST, FDST, IDT(항등)의 행·열 조합으로 16가지 2-D 변환 유형을 만든다. 변환 크기는 TX_4X4~TX_64X64(정사각·직사각 25종)이며, 1-D 행렬 변환은 32점까지 정의되어 있고, 계수는 32×32까지만 읽으며 64 변은 32점으로 역변환한 뒤 표본 복제로 늘린다. 변환 유형은 루마에서만 읽고 크로마는 대응 루마 블록의 유형을 쓰며, `enable_chroma_dctonly`이면 크로마는 DCT만 쓴다.',
           refs: [['7.15.4', '2D inverse transform process', 23424], ['7.15.2.1', '1d inverse transform process', 23164], ['6.19.6.1', 'TX size semantics', 14590], ['6.19.7.23', 'Coefficients semantics', 15106]] },
         { name: 'TX partition', ko: '변환 분할',
           desc: '블록 안 변환 분할을 `tx_do_partition`·`tx_partition_type`으로 정한다. 유형은 TX_PARTITION_NONE·SPLIT·HORZ·VERT·HORZ4·VERT4·HORZ5·VERT5이며 `reduced_tx_part_set`으로 집합을 줄일 수 있다.',
@@ -155,10 +156,10 @@ window.STUDY = {
           desc: '`enable_inter_ddt`이면 인터 블록(IntraBC 제외)에서 ADST·FDST가 골라진 길이 8·16 방향을 DDTX·FDDT 커널로 바꿔 쓴다.',
           refs: [['7.15.4', '2D inverse transform process', 23424], ['7.15.2.1', '1d inverse transform process', 23164], ['6.4.8', 'Sequence transform quant entropy config semantics', 11574]] },
         { name: 'CCTX (Cross Component Transform)', ko: '교차 성분 변환',
-          desc: 'Cb·Cr 잔차 쌍을 `cctx_type`이 고른 각도(±30°, ±45°, ±60°)의 회전 행렬(Cctx_Mtx)로 되돌려 두 크로마 사이 상관을 이용한다.',
+          desc: '같은 자리의 Cb·Cr 역양자화 계수 쌍을 `cctx_type`이 고른 각도(±30°, ±45°, ±60°)의 회전 행렬(Cctx_Mtx)로 섞은 뒤 각 평면을 역변환한다(계수 영역). 두 크로마 사이 상관을 이용한다.',
           refs: [['6.19.7.23', 'Coefficients semantics', 15106], ['7.14.6', 'Get dequant process', 23105]] },
         { name: 'FSC (Forward Skip Coding)', ko: '순방향 생략 부호화',
-          desc: '`fsc_mode`가 켜진 블록은 정규 계수 부호화 대신 순방향 스캔과 첫 위치 규칙을 쓰는 특수 계수 부호화와 항등 변환을 쓴다. 폭·높이 FSC_MAX(32) 이하 블록에만 쓴다.',
+          desc: '`fsc_mode`가 켜진 인트라 블록은 정규 계수 부호화 대신 순방향 스캔과 첫 위치 규칙을 쓰는 특수 계수 부호화와 항등 변환(IDTX)을 쓴다. 폭·높이 FSC_MAX(32) 이하 블록에서만 읽고, `enable_fsc`면 IDTX인 인터 루마 블록도 같은 계수 부호화를 쓴다.',
           refs: [['6.4.8', 'Sequence transform quant entropy config semantics', 11574], ['6.19.5.5', 'Read intra Y mode semantics', 14487]] },
         { name: 'WHT (무손실)', ko: 'Walsh-Hadamard 변환',
           desc: '무손실(Lossless) 블록은 역 WHT를 쓰거나, 변환 유형이 IDTX이면 계수를 자리이동만 해서 잔차로 쓴다.',
@@ -166,8 +167,7 @@ window.STUDY = {
       ],
       vvc: {
         names: 'DCT-II + MTS(DST-VII·DCT-VIII) · LFNST · SBT · transform skip · JCCR · ACT',
-        diff: '커널이 DCT·ADST·FDST·IDT(+인터용 DDT)이고 16가지 조합을 블록마다 고른다. IST는 LFNST 자리의 이차 변환이지만 인터 블록에도 허용된다. CCTX는 두 크로마 잔차를 회전으로 묶는 점에서 JCCR과 목적이 비슷하다. 변환 분할은 VVC처럼 CU 크기에 따른 암묵 분할이 아니라 TX partition 유형을 신호한다.',
-        check: 'CCTX↔JCCR, FSC↔transform skip 대응은 목적 유사성에 따른 정리임'
+        diff: '커널이 DCT·ADST·FDST·IDT(+인터용 DDT)이고 TxType 16가지를 루마 변환 블록마다 신호한다(VVC는 trType 0·1·2를 CU마다 암묵 또는 `mts_idx`로). 정수 커널 값도 VVC와 다르다. IST는 LFNST 자리의 이차 변환이지만 인터 블록에도 쓰고 세트가 더 많다. CCTX는 JCCR 자리이지만 잔차에서 다른 크로마를 유도하지 않고 두 크로마 계수를 모두 보내 회전한다. FSC는 transform skip 자리(IDTX + 순방향 계수 부호화)다. 변환 분할은 VVC의 암묵 분할·ISP·SBT가 아니라 TX partition 유형을 신호한다. ACT에 대응하는 툴은 없다. 행별 조문 대조는 역변환 카드의 VVC 대응 표에 있다.'
       }
     },
 
@@ -446,13 +446,13 @@ window.STUDY = {
       { cells: ['EOB', '— (마지막 유효 계수 위치)', '마지막 0 아닌 계수 바로 다음 스캔 위치.'] },
       { cells: ['Parity hiding', '— (sign data hiding과 다름)', 'DC 계수 레벨의 패리티를 계수 레벨 합의 패리티에 숨기는 기법.'] },
       { cells: ['TCQ', '— (종속 양자화와 같은 계열)', '복호된 계수의 패리티로 양자화 레벨 해석을 바꾸는 격자 부호화 양자화.'], check: 'VVC 종속 양자화와의 동등성은 대조하지 않았음' },
-      { cells: ['IST', '— (LFNST 자리)', '1차 변환 뒤 저주파 계수에 거는 추가 변환(Intra-inter Secondary Transforms).'], check: 'LFNST와의 대응은 정리한 것임' },
-      { cells: ['CCTX', '— (JCCR과 목적 유사)', 'Cb·Cr을 함께 처리하는 교차 성분 변환.'], check: 'JCCR과의 대응은 정리한 것임' },
+      { cells: ['IST', '— (LFNST 자리, 인터 블록에도 씀)', '1차 변환 뒤 저주파 계수에 거는 추가 변환(Intra-inter Secondary Transforms).'] },
+      { cells: ['CCTX', '— (JCCR 자리, 잔차가 아니라 계수를 회전)', 'Cb·Cr을 함께 처리하는 교차 성분 변환.'] },
       { cells: ['DDT', '— (대응 없음)', '데이터 의존 변환(Data Dependent Transform).'] },
-      { cells: ['FSC', '— (transform skip 잔차 부호화와 유사)', '정규 계수 부호화를 건너뛰고 순방향 스캔·첫 위치 규칙으로 부호화하는 모드.'], check: 'transform skip과의 대응은 정리한 것임' },
+      { cells: ['FSC', '— (transform skip 자리, IDTX + 순방향 계수 부호화)', '정규 계수 부호화를 건너뛰고 순방향 스캔·첫 위치 규칙으로 부호화하는 모드.'] },
       { cells: ['LF', '—', '변환 블록의 저주파 영역.'] },
       { cells: ['WHT', '—', 'Walsh Hadamard 변환(무손실 블록용).'] },
-      { cells: ['ADST', '— (DST-VII 자리)', '비대칭 이산 사인 변환.'], check: 'DST-VII와 커널이 같은지 대조하지 않았음' },
+      { cells: ['ADST', '— (VVC trType 1 자리, 정수 커널 값은 다름)', '비대칭 이산 사인 변환.'] },
       { cells: ['SDP', '— (dual tree와 유사)', '크로마가 루마와 다른 분할을 쓸 수 있는 반분리 분할.'] },
       { cells: ['CFL', 'CCLM (모델 꼴은 다름)', '복원 루마로 크로마를 예측하는 인트라 툴. alpha를 보내거나 이웃에서 유도한다.'] },
       { cells: ['MHCCP', '— (대응 없음, ECM CCCM 계열)', '다중 가설 교차 성분 예측.'] },

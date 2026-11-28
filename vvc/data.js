@@ -119,6 +119,7 @@ window.STUDY = {
 
     transform: {
       title: '역변환',
+      card: { href: 'transform.html', label: '역변환 카드 보기 →' },
       short: ['DCT-II', 'MTS(DST-VII·DCT-VIII)', 'LFNST', 'SBT', 'transform skip', 'JCCR', 'ACT'],
       concept: '역양자화된 계수(주파수 영역)를 샘플 영역의 잔차로 되돌린다. 블록 크기와 모드에 따라 변환 커널을 고르고, 저주파 계수에 한 번 더 거는 이차 변환이 있을 수 있다.',
       tools: [
