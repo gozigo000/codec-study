@@ -173,6 +173,7 @@ window.STUDY = {
 
     quant: {
       title: '역양자화',
+      card: { href: 'quant.html', label: '역양자화 카드 보기 →' },
       short: ['base_q_idx(24마다 2배)', 'delta q', 'segmentation', 'TCQ', 'parity hiding', 'QM'],
       tools: [
         { name: 'base_q_idx · qlookup', ko: '양자화 인덱스',
@@ -185,19 +186,18 @@ window.STUDY = {
           desc: '4×4 블록마다 세그먼트 번호(8개, `enable_ext_seg`이면 16개)를 두고 세그먼트별 특징(SEG_LVL_ALT_Q 양자화, SEG_LVL_SKIP, SEG_LVL_GLOBALMV)을 적용한다. 세그먼트 지도는 참조 프레임마다 저장되어 다음 프레임이 다시 쓸 수 있다.',
           refs: [['6.17.7.1', 'Segmentation params semantics', 13800], ['6.4.4', 'Sequence segment config semantics', 11431]] },
         { name: 'TCQ (Trellis coded quantization)', ko: '격자 부호화 양자화',
-          desc: '루마의 2-D 변환 블록(무손실·FSC 제외)에서, 직전 계수 레벨의 패리티로 바뀌는 상태(tcqState)에 따라 양자화 레벨을 해석한다. 상태는 계수 문맥 선택에도 들어간다. `enable_tcq`·`allow_tcq`로 켠다.',
+          desc: '루마의 TX_CLASS_2D 변환 블록(무손실·FSC 제외)에서, 직전 계수 레벨의 패리티로 바뀌는 8개 상태(tcqState)에 따라 양자화 레벨을 해석한다. 상태는 계수 문맥 선택에도 들어간다. `enable_tcq`·`allow_tcq`로 켠다.',
           refs: [['7.14.4', 'Dequantization process', 23006], ['5.20.7.27', 'Coefficients syntax', 9525], ['6.4.8', 'Sequence transform quant entropy config semantics', 11574]] },
         { name: 'Parity hiding', ko: '패리티 숨김',
           desc: 'DC 계수 레벨의 패리티를 같은 변환 블록 계수 레벨 합의 패리티에 숨겨 DC를 낮은 정밀도로 보낸다. TCQ를 쓰는 프레임과 무손실에서는 꺼진다.',
           refs: [['6.4.8', 'Sequence transform quant entropy config semantics', 11574]] },
         { name: 'Quantizer matrix (QM)', ko: '양자화 행렬',
-          desc: '주파수 위치별 가중 행렬을 레벨(`qm_y`, `qm_u`, `qm_v`)로 고른다. 기본 행렬 외에 사용자 정의 행렬을 시퀀스 헤더의 user defined QM이나 Quantizer Matrix OBU로 보낸다.',
+          desc: '주파수 위치별 가중 행렬을 레벨(`qm_y`, `qm_u`, `qm_v`)로 고른다. 기본 행렬(15레벨)은 규격 첨부 표에 있고, 8×8 이하 크기의 사용자 정의 행렬은 Quantizer Matrix OBU가 user defined QM 구문으로 보낸다.',
           refs: [['6.17.6.2', 'Setup QM params semantics', 13760], ['6.12', 'Quantizer Matrix OBU semantics', 12519], ['6.4.11', 'User defined QM semantics', 11662]] }
       ],
       vvc: {
         names: 'QP(6마다 2배) · cu_qp_delta · dependent quantization · sign data hiding · scaling list(APS)',
-        diff: '양자화 축이 QP가 아니라 q 인덱스이고 2배 간격이 24다. TCQ는 패리티로 상태를 바꾸는 점에서 VVC 종속 양자화와 같은 계열이며 루마에만 쓴다. parity hiding은 VVC sign data hiding처럼 합의 패리티를 쓰지만 숨기는 대상이 부호가 아니라 DC 레벨의 패리티다. 세그먼트별 양자화는 VVC에 대응 구조가 없다.',
-        check: 'TCQ와 VVC 종속 양자화의 상태 수·재구성 규칙을 대조하지 않았음'
+        diff: '양자화 축이 QP가 아니라 q 인덱스이고 2배 간격이 24다. DC·AC를 평면마다 델타로 따로 조정하며 크로마 QP 매핑 표는 없다. TCQ는 VVC 종속 양자화 자리로, 둘 다 패리티로 상태를 옮기고 상태에 따라 2 × 레벨 또는 2 × 레벨 − 1로 재구성하지만, 상태가 8개(VVC는 4개)이고 루마에만 쓴다. parity hiding은 VVC sign data hiding처럼 합의 패리티를 쓰지만 숨기는 대상이 부호가 아니라 DC 레벨의 패리티다. 세그먼트별 양자화는 VVC에 대응 구조가 없다. 기본 양자화 행렬이 규격에 있다(VVC 기본은 평탄). 행별 조문 대조는 역양자화 카드의 VVC 대응 표에 있다.'
       }
     },
 
@@ -445,7 +445,7 @@ window.STUDY = {
       { cells: ['Dequantization', 'scaling', '양자화 계수를 스케일해 변환 계수를 얻는 과정.'] },
       { cells: ['EOB', '— (마지막 유효 계수 위치)', '마지막 0 아닌 계수 바로 다음 스캔 위치.'] },
       { cells: ['Parity hiding', '— (sign data hiding과 다름)', 'DC 계수 레벨의 패리티를 계수 레벨 합의 패리티에 숨기는 기법.'] },
-      { cells: ['TCQ', '— (종속 양자화와 같은 계열)', '복호된 계수의 패리티로 양자화 레벨 해석을 바꾸는 격자 부호화 양자화.'], check: 'VVC 종속 양자화와의 동등성은 대조하지 않았음' },
+      { cells: ['TCQ', '— (VVC 종속 양자화 자리, 상태 8개 ↔ 4개)', '복호된 계수의 패리티로 양자화 레벨 해석을 바꾸는 격자 부호화 양자화.'] },
       { cells: ['IST', '— (LFNST 자리, 인터 블록에도 씀)', '1차 변환 뒤 저주파 계수에 거는 추가 변환(Intra-inter Secondary Transforms).'] },
       { cells: ['CCTX', '— (JCCR 자리, 잔차가 아니라 계수를 회전)', 'Cb·Cr을 함께 처리하는 교차 성분 변환.'] },
       { cells: ['DDT', '— (대응 없음)', '데이터 의존 변환(Data Dependent Transform).'] },

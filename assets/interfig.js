@@ -5,7 +5,7 @@
    3) kvTable·gridTable: 결과 표 문자열.
    panel 엔진 계약:
      defaults() → params,  normalize(params) → params,  side(선택, true면 넓은 화면에서 고르기·결과를 나란히),
-     controls(params) → [{key, label, type: 'select'|'number', value, options:[{value, label}], min, max, step, note, group}],
+     controls(params) → [{key, label, type: 'select'|'number'|'text', value, options:[{value, label}], min, max, step, note, group}],
      render(params, kit, ctx) → HTML (ctx.width: 결과 칸의 CSS 픽셀 폭, ctx.uid: 패널마다 다른 이름),  presets(선택) → [{label, params}],
      pickAt(params, x, y)(선택) → params | null — 결과 안 <svg data-click>을 누른 점의 SVG 좌표를 받는다.
      키보드로는 같은 값을 controls의 고르기로 바꿀 수 있게 엔진이 고르기를 함께 둔다.
@@ -98,11 +98,15 @@
         h += '<p class="xf-ctl-group">' + kit.fmt(group) + '</p>';
       }
       var id = uid + '-' + c.key;
-      h += '<div class="bt-ctl-row xf-ctl-row"><label for="' + id + '">' + kit.fmt(c.label) + '</label>';
+      // 글 입력은 줄 전체를 쓴다(수 열이 잘리지 않게).
+      h += '<div class="bt-ctl-row xf-ctl-row' + (c.type === 'text' ? ' xf-wide' : '') + '"><label for="' + id + '">' + kit.fmt(c.label) + '</label>';
       if (c.type === 'number') {
         h += '<input type="number" inputmode="numeric" id="' + id + '" data-key="' + esc(c.key) + '" value="' + esc(String(c.value)) + '"' +
           (c.min !== undefined ? ' min="' + c.min + '"' : '') + (c.max !== undefined ? ' max="' + c.max + '"' : '') +
           ' step="' + (c.step || 1) + '">';
+      } else if (c.type === 'text') {
+        // 쉼표로 가른 수 열처럼 한 줄 글을 받는다 — 해석은 엔진 normalize가 맡는다.
+        h += '<input type="text" id="' + id + '" data-key="' + esc(c.key) + '" value="' + esc(String(c.value)) + '" autocomplete="off" spellcheck="false">';
       } else {
         h += '<select id="' + id + '" data-key="' + esc(c.key) + '">' + c.options.map(function (o) {
           return '<option value="' + esc(String(o.value)) + '"' + (String(o.value) === String(c.value) ? ' selected' : '') + '>' + esc(o.label) + '</option>';

@@ -147,11 +147,12 @@ window.STUDY = {
 
     quant: {
       title: '역양자화',
+      card: { href: 'quant.html', label: '역양자화 카드 보기 →' },
       short: ['QP(6마다 2배)', 'cu_qp_delta', 'dependent quantization', 'sign data hiding', 'scaling list'],
       concept: '부호화기가 계수를 양자화 단계로 나눈 값(레벨)을 받아 다시 곱해 계수 크기를 되돌린다. 양자화 단계는 QP 하나로 정하고, 블록·성분·주파수 위치에 따라 조정할 수 있다.',
       tools: [
         { name: 'QP 유도 · 스케일링', ko: '양자화 파라미터',
-          desc: '슬라이스 QP에 CU 단위 `cu_qp_delta`를 더해 루마 QP를 정하고, 크로마 QP는 매핑 표와 오프셋으로 유도한다. 스케일링은 QP를 6으로 나눈 몫만큼 자리이동하고 나머지로 표의 배율을 고르므로 QP가 6 늘면 양자화 단계가 2배가 된다.',
+          desc: '양자화 그룹마다 이웃 QP에서 유도한 예측 QP(qPY_PRED)에 `cu_qp_delta`로 받은 차이(CuQpDeltaVal)를 더해 루마 QP를 정하고(슬라이스 QP는 예측의 출발 값), 크로마 QP는 매핑 표와 오프셋으로 유도한다. 스케일링은 QP를 6으로 나눈 몫만큼 자리이동하고 나머지로 표의 배율을 고르므로 QP가 6 늘면 양자화 단계가 2배가 된다.',
           refs: [['8.7.1', 'Derivation process for quantization parameters', 25663], ['8.7.3', 'Scaling process for transform coefficients', 25822]] },
         { name: 'Dependent quantization', ko: '종속 양자화',
           desc: '재구성 값이 다른 두 양자화기를 상태 기계로 바꿔 쓴다. 다음 상태는 직전 계수 레벨의 패리티로 정해지며, 슬라이스마다 `sh_dep_quant_used_flag`로 켠다.',

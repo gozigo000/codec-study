@@ -13,8 +13,8 @@
   var C = window.CARD;
   if (!C) { return; }
 
-  // 단계 이동 줄의 순서 — 분할부터 복호 흐름을 따라간다.
-  var STAGE_ORDER = ['partition', 'intra', 'inter', 'transform', 'quant', 'loopfilter', 'refs', 'entropy'];
+  // 단계 이동 줄의 순서 — 분할부터 복호 흐름을 따라간다(역양자화가 역변환 앞, 전체 지도의 잔차 줄과 같은 차례).
+  var STAGE_ORDER = ['partition', 'intra', 'inter', 'quant', 'transform', 'loopfilter', 'refs', 'entropy'];
   // 규격 추적 패널은 표 옆에 둘 폭(980px)이 안 되면 고른 행 바로 밑에 펼친다(card.css와 같은 값).
   var mqNarrow = window.matchMedia ? window.matchMedia('(max-width: 979px)') : { matches: false };
   function narrow() { return mqNarrow.matches; }
