@@ -208,7 +208,7 @@
         { id: 'g-motion', name: '참조와 움직임 정보', ko: '참조 · MV · 저장', tools: [
           { id: 't-refs', name: '참조 프레임 순위·목록', ko: 'get ref frames',
             text: '참조 슬롯마다 표시 순서 거리와 양자화(base_q_idx)로 점수를 매겨 정렬하고, 앞에서부터 NumTotalRefs(최대 REFS_PER_FRAME = 7)개를 ref_frame_idx[ 0.. ]에 둔다(명시 모드면 `ref_frame_idx`를 직접 읽음). 참조는 이 한 줄 순위로 0..6 번호를 받고 두 목록으로 나뉘지 않는다. 7.8이 그 안에서 가장 가까운 과거·미래(ClosestPast·ClosestFuture)와 과거·미래 참조 수를 센다.',
-            links: [{ href: '#at-refs', label: '표 →' }, { href: '../vvc/inter.html#t-rpl', label: 'VVC 참조 리스트 →' }],
+            links: [{ href: '#at-refs', label: '표 →' }, { href: 'refs.html#fig-reflist', label: '참조 프레임 카드 구성기 →' }, { href: '../vvc/inter.html#t-rpl', label: 'VVC 참조 리스트 →' }],
             refs: [['7.7', A7_7, 16105, 'score'], ['7.7', A7_7, 16212, 'NumTotalRefs'], ['5.4.6', A5_4_6, 1795, 'ActiveNumRefFrames'], ['7.8', A7_8, 16283, 'ClosestPast']] },
           { id: 't-refsel', name: '단일·복합 참조 고르기', ko: 'single_ref · comp_ref',
             text: '프레임 헤더 `reference_select`가 1이면 블록이 `comp_mode`로 단일·복합을 고른다. 단일은 `single_ref`를 순위 0부터 읽어 처음 1이 나온 번호를, 복합은 `comp_ref`로 두 번호를 고른다. 복합의 첫 참조는 순위 0..2 안에서 정해지고, 순위가 NumSameRefCompound보다 작은 참조는 두 번 고를 수 있다(같은 참조 복합).',

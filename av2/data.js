@@ -258,19 +258,20 @@ window.STUDY = {
 
     refs: {
       title: '참조 프레임 저장·관리',
+      card: { href: 'refs.html', label: '참조 프레임 카드 보기 →' },
       short: ['슬롯(최대 16) + refresh_frame_flags', 'ref_frame_idx(7개)', 'OrderHint', 'SEF·implicit output', 'CLK·OLK·RAS·long-term', 'BRU', 'bridge', 'film grain'],
       tools: [
         { name: 'Reference frame 슬롯 · refresh_frame_flags', ko: '참조 프레임 저장소',
-          desc: '참조 프레임 저장소는 슬롯 배열이다(NumRefFrames, 기본 8, 최대 NUM_REF_FRAMES = 16). 복호가 끝나면 `refresh_frame_flags` 비트마스크(또는 짧은 형식 `frame_to_refresh`)가 가리키는 슬롯마다 현재 프레임과 크기·OrderHint·양자화·필터 계수 같은 상태를 저장한다.',
+          desc: '참조 프레임 저장소는 슬롯 배열이다(NumRefFrames, 기본 8, 최대 NUM_REF_FRAMES = 16). 복호가 끝나면 `refresh_frame_flags` 비트마스크(또는 짧은 형식 `frame_to_refresh`)가 가리키는 슬롯마다 현재 프레임과 크기·OrderHint·양자화·CDF·움직임·필터 계수 같은 상태를 저장한다. 쓸 수 있는지는 슬롯마다의 RefValid가 정한다(키·스위치 프레임은 처음 갱신한 슬롯만 유효).',
           refs: [['7.23', 'Reference frame update process', 26377], ['6.4.6', 'Sequence inter config semantics', 11463], ['6.17.2', 'Frame header info semantics', 13110]] },
         { name: 'ref_frame_idx · 참조 선택', ko: '프레임의 참조 목록',
-          desc: '프레임은 최대 REFS_PER_FRAME = 7개 참조를 쓴다. `explicit_ref_frame_map`이면 `ref_frame_idx`를 보내고, 아니면 get ref frames 과정이 슬롯별 OrderHint와 양자화 인덱스로 점수를 매겨 정한다. 이어서 과거·미래 참조 수와 ClosestPast·ClosestFuture를 정한다.',
+          desc: '프레임은 최대 REFS_PER_FRAME = 7개 참조를 쓴다. 스위치·bridge 프레임이나 `frame_explicit_ref_frame_map`(시퀀스 `explicit_ref_frame_map`일 때)이면 `ref_frame_idx`를 보내고, 아니면 get ref frames 과정이 슬롯별 OrderHint·양자화 인덱스·해상도로 점수를 매겨 정한다. 이어서 과거·미래 참조 수와 ClosestPast·ClosestFuture를 정한다.',
           refs: [['7.7', 'Get ref frames process', 16035], ['7.8', 'Get past future cur ref lists process', 16265]] },
         { name: 'OrderHint', ko: '출력 순서 힌트',
-          desc: '`order_hint`(OrderHintBits 비트)로 프레임의 예상 출력 순서를 나타내고, 참조 사이 거리(get relative distance)를 이것으로 계산한다.',
+          desc: '`order_hint`(OrderHintBits 비트)는 예상 출력 순서의 아래 비트이고, 유효 슬롯들의 최대 순서 값 근처로 펼친 값이 OrderHint다(CLK·제한 스위치는 그대로). 참조 사이 거리(get relative distance)는 펼친 값의 차를 ±127로 자른 값이다.',
           refs: [['6.17.2', 'Frame header info semantics', 13110], ['5.18.3.1', 'Get relative distance function', 4093]] },
         { name: '출력 — SEF · implicit · immediate', ko: 'output',
-          desc: '출력은 참조 저장과 따로 정해진다. `immediate_output_frame`이면 복호 즉시, `implicit_output_frame`이면 출력 과정이 순서대로 내보낸다. SEF(OBU_LEADING_SEF·OBU_REGULAR_SEF)는 슬롯에 이미 있는 프레임을 다시 내보내는, 프레임 헤더만 있는 OBU다.',
+          desc: '`immediate_output_frame`이면 복호 즉시 내보내고, `implicit_output_frame`이면 슬롯에 든 채 기다렸다가 순서 값 차례로(또는 그 슬롯이 덮이기 직전에) 내보낸다. SEF(OBU_LEADING_SEF·OBU_REGULAR_SEF)는 슬롯에 이미 있는 프레임을 (다시 또는 처음) 내보내는, 프레임 헤더만 있는 OBU다.',
           refs: [['7.21.1', 'Output process', 25475], ['7.21.4', 'Output implicit output frame process', 25564], ['7.21.6', 'Output frame buffers process', 25629]] },
         { name: '임의 접근 — CLK · OLK · RAS · long-term', ko: 'random access',
           desc: 'CLK에서는 닫힌 임의 접근(새 coded video sequence), OLK에서는 열린 임의 접근(여기서 시작하면 뒤따르는 leading frame은 버림)을 한다. long-term ID(`long_term_id_plus_1`)는 키 프레임에만 붙고, RAS 프레임은 `ref_long_term_id`로 그 long-term 참조만 써서 인터 예측된다.',
@@ -282,12 +283,12 @@ window.STUDY = {
           desc: '잔차 없이 영 MV로 참조 프레임 하나(`bridge_frame_ref_idx`)를 같거나 낮은 해상도로 복사해 참조 버퍼에 넣는 비출력 인터 프레임이다(OBU_BRIDGE_FRAME).',
           refs: [['5.18.4.2', 'Frame size with bridge syntax', 4205], ['6.17.4.2', 'Frame size with bridge semantics', 13669]] },
         { name: 'Film grain synthesis', ko: '필름 그레인 합성',
-          desc: '출력 직전에 film grain 파라미터로 잡음을 만들어 출력 배열에 더한다. 파라미터는 프레임 헤더나 Film grain OBU 슬롯으로 받는다. 적합성은 정확히 같은 합성을 하거나, 중간 출력을 같게 하고 합성 결과를 지각적으로 같게 하는 두 방식 중 하나로 정한다.',
+          desc: '출력 직전에 film grain 파라미터로 잡음을 만들어 출력 배열에만 더한다(참조 슬롯의 샘플에는 들어가지 않음). 모델은 Film grain OBU가 모델 슬롯에 저장하고, 프레임 헤더가 `apply_grain`·`fgm_id`·`grain_seed`로 고른다. 적합성은 정확히 같은 합성을 하거나, 중간 출력을 같게 하고 합성 결과를 지각적으로 같게 하는 두 방식 중 하나로 정한다.',
           refs: [['7.21.7', 'Film grain synthesis process', 25671], ['7.1', 'General decoding process', 15345], ['6.13', 'Film grain OBU semantics', 12539]] }
       ],
       vvc: {
         names: 'POC · RPL(L0·L1) · STRP/LTRP 표시 · DPB 파라미터',
-        diff: 'VVC는 그림마다 POC로 참조 목록을 다시 구성하고 목록에 없는 그림을 버리는 방식이고, AV2는 고정 슬롯 배열에 refresh 비트로 덮어쓰는 방식이다. 출력도 VVC는 DPB에서 출력 순서대로 내보내지만, AV2는 implicit·immediate 출력과 SEF로 따로 지시한다. BRU·bridge frame·RAS·switch frame은 VVC에 대응 개념이 없다.'
+        diff: 'VVC는 슬라이스마다 RPL 항목(POC 차·LSB)으로 두 목록을 구성하고 어느 목록에도 없는 그림을 "unused for reference"로 표시하는 방식이고, AV2는 고정 슬롯 배열에 refresh 비트로 덮어쓰고 프레임마다 참조 최대 7개의 한 목록을 기본은 신호 없이 점수로 고르는 방식이다. AV2 슬롯에는 샘플만이 아니라 CDF·전역 움직임·세그먼트 지도 같은 상태도 저장되어 뒤 프레임이 primary 참조에서 이어받는다. 출력도 VVC는 DPB의 bumping이 POC 순으로 내보내지만, AV2는 프레임마다 immediate·implicit 출력과 SEF로 지시한다. BRU·bridge frame·switch frame은 VVC 본문에 대응 개념이 없고, long-term 키 프레임만 참조하는 인터 임의 접근점 RAS도 없다(VVC에서 IRAP가 아닌 임의 접근점은 점진 갱신하는 GDR이다). 행별 조문 대조는 참조 프레임 카드의 VVC 대응 표에 있다.'
       }
     }
   },
@@ -365,7 +366,7 @@ window.STUDY = {
         { cells: ['Atlas segment OBU · MSDO OBU', '(없음)', 'VVC 본문에 대응 구조가 없다.'], refs: [['6.9.1', 'General', 12095], ['6.6', 'Multi Stream Decoder Operation OBU semantics', 11724]] },
         { cells: ['Quantizer Matrix OBU', 'scaling list APS', '주파수 가중 행렬을 프레임 밖 단위로 보낸다.'], refs: [['6.12', 'Quantizer Matrix OBU semantics', 12519]] },
         { cells: ['Metadata OBU', 'SEI', '복호에 필수가 아닌 부가 정보.'], refs: [['6.16', 'Metadata OBU semantics', 12624]] },
-        { cells: ['Film grain OBU', '(VVC 본문 밖 SEI)', 'AV2는 film grain 합성 과정을 규격 본문에 둔다.'], refs: [['7.21.7', 'Film grain synthesis process', 25671]], check: 'VVC 쪽 film grain 전달 수단(별도 SEI 규격)은 VVC 본문에서 확인하지 않았음' },
+        { cells: ['Film grain OBU', '(VVC 본문 밖 SEI — H.274의 film grain characteristics SEI)', 'AV2는 film grain 합성 과정을 규격 본문에 둔다. VVC는 부록 D에 그 SEI를 쓸 때의 변수만 둔다(참조 프레임 카드의 VVC 대응 표).'], refs: [['7.21.7', 'Film grain synthesis process', 25671]] },
         { cells: ['Buffer removal timing OBU', 'HRD 관련 SEI', '디코더 모델의 제거 시각.'], refs: [['6.11', 'Buffer removal timing OBU semantics', 12499]], check: 'VVC 쪽 대응 SEI는 정리한 것임' },
         { cells: ['Content interpretation OBU', 'VUI 등', '주사 방식 같은 해석 정보.'], refs: [['6.14', 'Content interpretation OBU semantics', 12559]], check: 'VVC 쪽 대응 위치는 정리한 것임' },
         { cells: ['Padding OBU', 'Filler data NAL unit', '채움.'], refs: [['6.15', 'Padding OBU semantics', 12618]] },
@@ -422,7 +423,7 @@ window.STUDY = {
       { cells: ['Bridge frame', '— (대응 없음)', '참조 프레임 하나를 같거나 낮은 해상도로 복사해 저장하는 비출력 인터 프레임.'] },
       { cells: ['BRU', '— (대응 없음)', '기존 참조 프레임의 일부만 갱신(backwards reference update).'] },
       { cells: ['Reference frame', 'reference picture', '이전에 복호한 프레임과 그 부가 정보를 담는 저장 영역(슬롯).'] },
-      { cells: ['Reference', 'reference index', '참조 프레임에 대응되는 태그(0..6). 참조 슬롯을 점수로 줄 세운 한 목록의 번호라 VVC처럼 두 리스트(L0·L1)로 나뉘지 않고, 복합 예측도 같은 목록에서 둘을 고른다.'] },
+      { cells: ['Reference', 'reference index', '참조 프레임에 대응되는 태그(0..6). 프레임마다 고른 참조 슬롯 한 목록(기본은 점수 순, 명시할 수도 있음)의 번호라 VVC처럼 두 리스트(L0·L1)로 나뉘지 않고, 복합 예측도 같은 목록에서 둘을 고른다.'] },
       { cells: ['Long-term reference frame', 'long-term reference picture (LTRP)', 'long_term_id_plus_1로 장기 id가 붙은 참조. 키 프레임만 될 수 있다.'] },
       { cells: ['Layer', 'layer', 'obu_xlayer_id·obu_mlayer_id·obu_tlayer_id가 모두 같은 OBU 집합.'], check: 'VVC layer는 nuh_layer_id 하나로 정해져 범위가 다름' },
       { cells: ['Extended layer', '— (대응 없음)', 'obu_xlayer_id가 같은 OBU 집합 — 독립 스트림 단위.'] },

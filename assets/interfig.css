@@ -255,3 +255,89 @@ svg .lf-off-cell { fill: var(--surface-2); stroke: var(--border); stroke-width: 
   #at-ccso + .table-wrap :is(th, td:not([data-label="근거"])),
   #at-pcw + .sub-lead + .table-wrap :is(th, td:not([data-label="근거"])) { white-space: nowrap; }
 }
+
+/* 참조 그림 그림(참조 그림 카드) — 출력 순서 띠·POC 수직선·DPB 단계표·스케일링 창·메시지 목록 */
+svg .rf-box { stroke: var(--block-stroke); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg .rf-irap { fill: color-mix(in srgb, var(--xf-a) 30%, var(--surface)); stroke: var(--xf-a); stroke-width: 2; }
+svg .rf-gdr { fill: color-mix(in srgb, var(--xf-ab) 30%, var(--surface)); stroke: var(--xf-ab); stroke-width: 2; }
+svg .rf-rasl { fill: color-mix(in srgb, var(--xf-b) 28%, var(--surface)); }
+svg .rf-radl { fill: var(--map-bg); stroke: var(--map-border); }
+svg .rf-trail { fill: var(--surface); }
+svg .rf-off { fill-opacity: 0.35; stroke-dasharray: 4 3; }
+svg .rf-axis { stroke: var(--muted); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+svg .rf-pic { stroke: var(--fg); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+svg .rf-ms { fill: color-mix(in srgb, var(--xf-a) 35%, var(--surface)); }
+svg .rf-ml { fill: color-mix(in srgb, var(--xf-b) 45%, var(--surface)); }
+svg .rf-mu { fill: var(--surface-2); stroke-dasharray: 3 2; }
+svg .rf-cur { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.5; }
+svg .rf-act { fill: var(--accent); }
+svg .rf-link { stroke: var(--xf-a); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .rf-miss { stroke: var(--warn-fg); stroke-width: 1.5; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+svg .rf-win { stroke-width: 2; vector-effect: non-scaling-stroke; }
+svg .rf-wcur { fill: var(--accent-soft); stroke: var(--accent); }
+svg .rf-wref { fill: color-mix(in srgb, var(--xf-b) 22%, var(--surface)); stroke: var(--xf-b); }
+.rf-k-irap { background: color-mix(in srgb, var(--xf-a) 30%, var(--surface)); border: 2px solid var(--xf-a); }
+.rf-k-gdr { background: color-mix(in srgb, var(--xf-ab) 30%, var(--surface)); border: 2px solid var(--xf-ab); }
+.rf-k-rasl { background: color-mix(in srgb, var(--xf-b) 28%, var(--surface)); }
+.rf-k-radl { background: var(--map-bg); border-color: var(--map-border); }
+.rf-k-trail { background: var(--surface); }
+.rf-k-off { background: var(--surface); border-style: dashed; opacity: 0.6; }
+.rf-k-cur { background: var(--accent-soft); border: 2px solid var(--accent); }
+.rf-k-ms { background: color-mix(in srgb, var(--xf-a) 35%, var(--surface)); }
+.rf-k-ml { background: color-mix(in srgb, var(--xf-b) 45%, var(--surface)); }
+.rf-k-mu { background: var(--surface-2); border-style: dashed; }
+.rf-k-miss { background: none; border: 0; border-top: 2px dashed var(--warn-fg); height: 0; vertical-align: 3px; }
+.rf-msgs { margin: 10px 0 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; line-height: 1.55; }
+.rf-msgs ul { margin: 4px 0 0; padding-left: 1.3em; }
+.rf-msgs li { margin: 2px 0; overflow-wrap: anywhere; }
+.rf-mh { margin: 0; font-weight: 700; }
+.rf-msgs.bad { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-fg); }
+.rf-msgs.warn { color: var(--muted); }
+.rf-outline { margin: 4px 0 8px; font-size: 0.95rem; overflow-wrap: anywhere; }
+.rf-dim { color: var(--muted); font-size: 0.88em; }
+.xf-grid.rf-dpb td, .xf-grid.rf-dpb th { white-space: normal; vertical-align: top; min-width: 4.5em; }
+.xf-grid.rf-dpb td:nth-child(3) { min-width: 12em; }
+.xf-grid.rf-dpb td.rf-cell { min-width: 9em; }
+.rf-chip { display: inline-block; min-width: 2.2em; margin: 1px 2px; padding: 1px 5px; text-align: center; font-size: 0.85rem; font-variant-numeric: tabular-nums;
+  border: 1px solid var(--block-stroke); border-radius: 6px; background: var(--surface); }
+.rf-chip.rf-c-ref { background: color-mix(in srgb, var(--xf-a) 30%, var(--surface)); border-color: var(--xf-a); }
+.rf-chip.rf-c-need { font-weight: 700; box-shadow: inset 0 -3px 0 var(--xf-b); }
+.rf-chip.rf-c-cur { outline: 2px solid var(--fg); outline-offset: 1px; }
+.rf-chip sup { font-size: 0.75rem; color: var(--muted); margin-left: 1px; }
+.rf-empty { color: var(--muted); font-size: 0.85rem; }
+.rf-k-ref { background: color-mix(in srgb, var(--xf-a) 30%, var(--surface)); border-color: var(--xf-a); }
+.rf-k-need { background: var(--surface); box-shadow: inset 0 -3px 0 var(--xf-b); }
+.rf-k-plain { background: var(--surface); }
+.rf-k-curc { background: var(--surface); outline: 2px solid var(--fg); outline-offset: 1px; }
+.xf-grid tr.rf-ng th, .xf-grid tr.rf-ng td { background: var(--warn-bg); color: var(--warn-fg); }
+.xf-grid.rf-wrap td { white-space: normal; min-width: 7em; overflow-wrap: anywhere; }
+.xf-grid.rf-wrap td code { white-space: nowrap; }
+
+/* AV2 참조 프레임 그림(참조 프레임 카드) — 순서 값 수직선·슬롯 칩·크기 상자·BRU 격자 */
+svg .ar-win { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+svg .ar-dot { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .ar-dot-on { fill: var(--xf-a); stroke: var(--fg); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .ar-mark { stroke: var(--xf-b); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+svg .ar-wbad { fill: var(--warn-bg); stroke: var(--warn-fg); stroke-dasharray: 5 3; }
+svg .ar-bru0 { fill: var(--surface-2); stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg .ar-bru1 { fill: color-mix(in srgb, var(--xf-b) 30%, var(--surface)); stroke: var(--xf-b); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .ar-bru2 { fill: color-mix(in srgb, var(--xf-a) 45%, var(--surface)); stroke: var(--xf-a); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .ar-brurect { fill: none; stroke: var(--fg); stroke-width: 2.5; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+svg .ar-brufail { fill: none; stroke: var(--warn-fg); stroke-width: 3.5; vector-effect: non-scaling-stroke; }
+.ar-k-on { background: var(--xf-a); border-radius: 50%; }
+.ar-k-dot { background: var(--surface); border: 1.5px solid var(--muted); border-radius: 50%; }
+.ar-k-win { background: var(--accent-soft); border: 1px dashed var(--accent); }
+.ar-k-inv { background: var(--surface); border-style: dashed; opacity: 0.6; }
+.ar-k-r { background: var(--warn-bg); border-color: var(--warn-fg); }
+.ar-k-ref { background: color-mix(in srgb, var(--xf-b) 22%, var(--surface)); border-color: var(--xf-b); }
+.ar-k-bad { background: var(--warn-bg); border: 1px dashed var(--warn-fg); }
+.ar-k-bru0 { background: var(--surface-2); }
+.ar-k-bru1 { background: color-mix(in srgb, var(--xf-b) 30%, var(--surface)); border-color: var(--xf-b); }
+.ar-k-bru2 { background: color-mix(in srgb, var(--xf-a) 45%, var(--surface)); border-color: var(--xf-a); }
+.ar-k-rect { background: none; border: 2px dashed var(--fg); }
+.rf-chip.ar-c-none { color: var(--muted); border-style: dotted; background: none; }
+.rf-chip.ar-c-inv { border-style: dashed; color: var(--muted); background: var(--surface); }
+.rf-chip.ar-c-r { background: var(--warn-bg); border-color: var(--warn-fg); color: var(--warn-fg); }
+.xf-grid.ar-sim td:nth-child(3), .xf-grid.ar-sim td:nth-child(4), .xf-grid.ar-sim td:nth-child(5), .xf-grid.ar-sim td:nth-child(6) { min-width: 10em; }
+.xf-grid.ar-sim td:nth-child(2) { min-width: 6.5em; }
+.xf-grid.ar-sim td.rf-cell { min-width: 14em; }
