@@ -277,7 +277,7 @@ window.STUDY = {
         { cells: ['VCL NAL unit 유형', 'TRAIL, STSA, RADL, RASL, IDR_W_RADL, IDR_N_LP, CRA, GDR 등 — 그림의 임의 접근 성격을 나타낸다.'], refs: [['7.4.2.2', 'NAL unit header semantics', 10321]] },
         { cells: ['DCI', '비트스트림 전체의 복호 능력 정보(프로파일·레벨 상한).'], refs: [['7.4.3.1', 'Decoding capability information RBSP semantics', 10774]] },
         { cells: ['OPI', '복호할 동작점(목표 OLS·최고 시간 sublayer) 정보.'], refs: [['7.4.3.2', 'Operating point information RBSP semantics', 10794]] },
-        { cells: ['VPS', '다층 구조: 층 사이 의존 관계, 출력 층 집합(OLS), 층별 프로파일·레벨·HRD.'], refs: [['7.4.3.3', 'Video parameter set RBSP semantics', 10814]] },
+        { cells: ['VPS', '다층 구조: 층 사이 의존 관계, 출력 층 집합(OLS), OLS별 프로파일·레벨·DPB·HRD 파라미터.'], refs: [['7.4.3.3', 'Video parameter set RBSP semantics', 10814]] },
         { cells: ['SPS', '층(CLVS) 단위 설정: 크기 상한, CTU 크기, 툴 활성 플래그, RPL 후보, 서브픽처 배치.'], refs: [['7.4.3.4', 'Sequence parameter set RBSP semantics', 11102]] },
         { cells: ['PPS', '그림 단위 설정: 그림 크기, 타일·슬라이스 배치, QP 초기값 등.'], refs: [['7.4.3.5', 'Picture parameter set RBSP semantics', 11665]] },
         { cells: ['APS', 'ALF·LMCS·scaling list 파라미터를 담아 여러 그림이 id로 참조한다(PREFIX/SUFFIX).'], refs: [['7.4.3.6', 'Adaptation parameter set semantics', 11915]] },
