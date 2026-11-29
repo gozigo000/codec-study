@@ -341,3 +341,62 @@ svg .ar-brufail { fill: none; stroke: var(--warn-fg); stroke-width: 3.5; vector-
 .xf-grid.ar-sim td:nth-child(3), .xf-grid.ar-sim td:nth-child(4), .xf-grid.ar-sim td:nth-child(5), .xf-grid.ar-sim td:nth-child(6) { min-width: 10em; }
 .xf-grid.ar-sim td:nth-child(2) { min-width: 6.5em; }
 .xf-grid.ar-sim td.rf-cell { min-width: 14em; }
+
+/* 엔트로피 복호 그림(엔트로피 카드) — bin 문자열·확률 곡선·구간 막대·계수 패스 격자·CTU 자리 격자 */
+.en-big { margin: 4px 0 10px; font-size: 1.05rem; overflow-wrap: anywhere; }
+.en-bins { display: inline-block; padding: 1px 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.08em;
+  background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 6px; }
+.en-dim { color: var(--muted); font-size: 0.88em; }
+svg .en-plot { fill: var(--surface); stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg .en-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+svg .en-mid { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 3; vector-effect: non-scaling-stroke; }
+svg .en-p0 { stroke: var(--xf-b); stroke-width: 2; vector-effect: non-scaling-stroke; }
+svg .en-p1 { stroke: var(--xf-a); stroke-width: 2; vector-effect: non-scaling-stroke; }
+svg .en-pa { stroke: var(--fg); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+svg .en-seg { stroke: var(--block-stroke); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg .en-b0 { fill: var(--surface-2); }
+svg .en-b1 { fill: color-mix(in srgb, var(--xf-a) 30%, var(--surface)); }
+svg .en-hit { stroke: var(--fg); stroke-width: 2.5; }
+svg .en-off { stroke: var(--warn-fg); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+svg .en-cell { stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg .en-c-p1 { fill: color-mix(in srgb, var(--xf-a) 22%, var(--surface)); }
+svg .en-c-rem { fill: color-mix(in srgb, var(--xf-a) 50%, var(--surface)); }
+svg .en-c-dec { fill: color-mix(in srgb, var(--xf-b) 35%, var(--surface)); }
+svg .en-c-none { fill: var(--surface-2); }
+svg .en-c-last { stroke: var(--fg); stroke-width: 2.5; }
+svg .en-sbline { stroke: var(--fg); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .en-tmpl { fill: none; stroke: var(--xf-ab); stroke-width: 2.5; stroke-dasharray: 4 2; vector-effect: non-scaling-stroke; }
+svg .en-sel { fill: none; stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
+svg .en-ctu { stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg .en-s0 { fill: var(--surface); }
+svg .en-s1 { fill: var(--map-bg); }
+svg .en-s2 { fill: var(--surface-2); }
+svg .en-s3 { fill: color-mix(in srgb, var(--xf-ab) 14%, var(--surface)); }
+svg .en-ctu-init { fill: color-mix(in srgb, var(--xf-b) 30%, var(--surface)); }
+svg .en-ctu-sync { fill: color-mix(in srgb, var(--xf-a) 26%, var(--surface)); }
+svg .en-endS { fill: var(--fg); }
+svg .en-endT { fill: var(--warn-fg); }
+svg .en-endW { fill: var(--xf-ab); }
+svg .en-syncar { stroke: var(--xf-a); stroke-width: 2; vector-effect: non-scaling-stroke; }
+svg .en-syncar-head { fill: var(--xf-a); }
+svg .en-tileb { stroke: var(--fg); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.en-k-p0 { background: var(--xf-b); height: 4px; vertical-align: 3px; border: 0; }
+.en-k-p1 { background: var(--xf-a); height: 4px; vertical-align: 3px; border: 0; }
+.en-k-pa { background: var(--fg); height: 4px; vertical-align: 3px; border: 0; }
+.en-k-b0 { background: var(--surface-2); }
+.en-k-b1 { background: color-mix(in srgb, var(--xf-a) 30%, var(--surface)); }
+.en-k-hit { background: var(--surface); border: 2.5px solid var(--fg); }
+.en-k-off { background: var(--warn-fg); width: 3px; border: 0; }
+.en-k-p1c { background: color-mix(in srgb, var(--xf-a) 22%, var(--surface)); }
+.en-k-rem { background: color-mix(in srgb, var(--xf-a) 50%, var(--surface)); }
+.en-k-dec { background: color-mix(in srgb, var(--xf-b) 35%, var(--surface)); }
+.en-k-none { background: var(--surface-2); }
+.en-k-last { background: var(--surface); border: 2.5px solid var(--fg); }
+.en-k-tmpl { background: none; border: 2px dashed var(--xf-ab); }
+.en-k-init { background: color-mix(in srgb, var(--xf-b) 30%, var(--surface)); }
+.en-k-sync { background: color-mix(in srgb, var(--xf-a) 26%, var(--surface)); }
+.en-k-endS { background: var(--fg); width: 5px; }
+.en-k-endT { background: var(--warn-fg); width: 5px; border-color: var(--warn-fg); }
+.en-k-endW { background: var(--xf-ab); width: 5px; border-color: var(--xf-ab); }
+.xf-grid tr.en-sbrow th, .xf-grid tr.en-sbrow td { background: var(--surface-2); }
+.xf-grid tr.en-decrow td:nth-child(3) { color: color-mix(in srgb, var(--xf-b) 70%, var(--fg)); }

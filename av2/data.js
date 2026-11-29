@@ -203,16 +203,17 @@ window.STUDY = {
 
     entropy: {
       title: '엔트로피 복호',
+      card: { href: 'entropy.html', label: '엔트로피 복호 카드 보기 →' },
       short: ['Symbol decoder(다치 CDF)', 'CDF 적응·상속', '계수 부호화', '헤더 서술자 f·uvlc·leb128'],
       tools: [
         { name: 'Symbol decoder', ko: '다치 산술 복호기',
-          desc: 'N개 값을 갖는 심볼을 CDF 배열(확률 × 32768)로 한 번에 복호한다. `read_symbol`은 심볼마다 CDF를 갱신하며, 갱신 속도는 CDF에 저장된 기본 속도와 사용 횟수(최대 32)로 정한다. 등확률 비트는 `read_bool`·`read_literal`로 읽는다.',
+          desc: '최대 8개 값을 갖는 심볼을 CDF 배열(누적 확률 × 32768)로 한 번에 복호한다. `read_symbol`은 심볼마다 CDF를 갱신하며, 갱신 속도는 CDF에 저장된 기본 속도 번호와 사용 횟수(최대 32)로 정한다. 등확률 비트는 `read_bool`·`read_literal`로 읽는다.',
           refs: [['8.2', 'Parsing process for symbol decoder', 26484], ['8.2.6', 'Symbol decoding process', 26802], ['8.2.3', 'Boolean decoding process', 26695], ['8.2.5', 'Parsing process for read_literal', 26786]] },
         { name: 'CDF 초기화 · 상속 · 평균', ko: 'frame context',
-          desc: '프레임 시작 때 CDF를 기본값으로 두거나 `primary_ref_frame`이 가리키는 참조 프레임의 저장분에서 불러오고(`load_cdfs`), 섞을 수도 있다(`blend_cdfs`). 타일 복호가 끝나면 `context_update_tile_id` 타일의 CDF, 또는 `enable_avg_cdf`이면 타일 평균을 저장하고 `frame_end_update_cdf`가 이를 프레임 CDF로 삼는다. `disable_cdf_update`이면 프레임 안 갱신을 끈다.',
-          refs: [['6.17.2', 'Frame header info semantics', 13110], ['8.2.4', 'Exit process for symbol decoder', 26719], ['7.5', 'Frame end update CDF process', 15954]] },
+          desc: '프레임 시작 때 CDF를 기본값으로 두거나 `primary_ref_frame`이 가리키는 참조 프레임의 저장분에서 불러오고(`load_cdfs`), 섞을 수도 있다(`blend_cdfs`). 타일마다 그 CDF에서 새로 출발하고, 타일 복호가 끝나면 `context_update_tile_id` 타일의 CDF, 또는 `enable_avg_cdf`·`avg_cdf_type`이 모두 1이면 앞 타일들(최대 8개)의 평균을 저장하며, `frame_end_update_cdf`가 이를 프레임 CDF로 삼는다(사용 횟수는 3/4로). `disable_cdf_update`이면 프레임 안 갱신을 끈다.',
+          refs: [['6.17.2', 'Frame header info semantics', 13110], ['8.2.2', 'Initialization process for symbol decoder', 26490], ['8.2.4', 'Exit process for symbol decoder', 26719], ['7.5', 'Frame end update CDF process', 15954]] },
         { name: '계수 부호화', ko: 'coefficients',
-          desc: '변환 블록마다 `all_zero`, EOB 위치(`eob_pt_*`), 계수 레벨과 부호를 읽는다. 저주파(LF) 영역은 별도 CDF를 쓰고 TCQ 상태가 CDF 선택에 들어간다.',
+          desc: '변환 블록마다 `all_zero`, EOB 위치(`eob_pt_*`), 계수 레벨(`coeff_base`·`coeff_br`)과 부호를 읽고, 큰 레벨은 `read_quant`가 등확률 비트로 나머지를 읽는다. 저주파(LF) 영역은 별도 CDF를 쓰고 TCQ 상태가 CDF 선택에 들어간다.',
           refs: [['5.20.7.27', 'Coefficients syntax', 9525], ['6.19.7.23', 'Coefficients semantics', 15106], ['8.3.2', 'Cdf selection process', 26886]] },
         { name: '헤더 서술자', ko: 'descriptors',
           desc: 'OBU 헤더, 시퀀스 헤더, 프레임 헤더처럼 산술 부호화 밖의 구문은 `f(n)`, `uvlc()`, `leb128()`, `su(n)`, `ns(n)` 등 서술자로 읽는다. 프레임 헤더 정보(frame header info)는 산술 부호화를 쓰지 않는다.',
@@ -220,7 +221,7 @@ window.STUDY = {
       ],
       vvc: {
         names: 'CABAC(문맥 적응 이진 산술) · 이진화 · 잔차 부호화 · Exp-Golomb(헤더)',
-        diff: '구문 요소를 bin으로 이진화하지 않고 최대 N값 심볼을 CDF로 바로 복호한다. 확률 상태(CDF)를 참조 프레임 단위로 저장·상속하고 타일 평균을 쓸 수 있다는 점이 슬라이스마다 초기값 표로 시작하는 VVC CABAC와 다르다. 헤더의 가변 길이 부호는 Exp-Golomb 대신 uvlc·leb128 등을 쓴다.'
+        diff: '구문 요소를 bin으로 이진화하지 않고 최대 8값 심볼을 CDF로 바로 복호한다. 확률 상태(CDF)를 참조 프레임 단위로 저장·상속하고 타일 평균을 쓸 수 있다는 점이 슬라이스마다 초기값 표로 시작하는 VVC CABAC와 다르다. 헤더의 uvlc()·svlc()는 VVC ue(v)·se(v)와 같은 0차 Exp-Golomb 꼴이고, 그 밖에 leb128()·ns(n)·rg(n) 등이 더 있다. 행별 조문 대조는 엔트로피 복호 카드의 VVC 대응 표에 있다.'
       }
     },
 
@@ -438,7 +439,7 @@ window.STUDY = {
       { cells: ['LCR (Layer Configuration Record)', '— (VPS 층 정보 일부)', '층의 구조·역할·관계를 기록한 OBU.'], check: 'VPS와의 대응은 정리한 것임' },
       { cells: ['Atlas', '— (대응 없음)', '복호된 층들을 배치·해석하는 가상 2D 영상.'] },
       { cells: ['MSDO', '— (대응 없음)', 'Multi Stream Decoder Operation — 독립 스트림 구성 정보.'] },
-      { cells: ['CDF', 'context variable', '심볼 값이 어떤 수준 이하일 확률 × 32768을 담은 누적 분포. CABAC 문맥 변수 자리.'], check: '확률 표현 방식이 달라(다치 CDF vs 이진 확률 상태) 1:1 대응이 아님' },
+      { cells: ['CDF', 'context variable', '심볼 값이 어떤 수준 이하일 확률 × 32768을 담은 누적 분포. CABAC 문맥 변수 자리지만 표현이 다르다 — VVC 문맥 변수는 bin 하나의 확률 상태 둘(pStateIdx0·pStateIdx1), AV2 CDF 배열은 최대 8값의 누적 값에 속도 번호와 사용 횟수를 함께 담는다(엔트로피 복호 카드의 VVC 대응 표).'] },
       { cells: ['Frame context', '— (문맥 변수 저장·초기화 상태)', '복호 과정이 쓰는 확률(CDF)들의 집합.'] },
       { cells: ['Segmentation map', '— (대응 없음)', '4×4 블록마다 세그먼트 번호를 적은 지도. 참조 프레임마다 저장된다.'] },
       { cells: ['Quantization parameter', 'quantization parameter (QP)', '양자화 계수를 스케일하는 변수(AV2는 q 인덱스).'] },

@@ -169,23 +169,24 @@ window.STUDY = {
 
     entropy: {
       title: '엔트로피 복호',
+      card: { href: 'entropy.html', label: '엔트로피 복호 카드 보기 →' },
       short: ['CABAC(문맥 적응 이진 산술)', '두 속도 확률 추정', '이진화', '잔차 부호화', 'Exp-Golomb(헤더)'],
       concept: '비트스트림의 비트를 구문 요소(syntax element) 값으로 되돌리는 단계다. 자주 나오는 값에 짧은 부호를 주는 확률 모델을 쓰고, 모델은 이미 복호한 값에 따라 계속 갱신된다. 이후 모든 단계가 여기서 얻은 모드·움직임·계수 값을 입력으로 쓴다.',
       tools: [
         { name: 'CABAC 산술 복호 엔진', ko: '문맥 적응 이진 산술 부호화',
-          desc: '이진 결정(bin)을 산술 복호한다. 문맥 변수마다 갱신 속도가 다른 두 확률 추정치(pStateIdx0, pStateIdx1)를 두고, 문맥별 `shiftIdx`로 두 속도를 정한다. 문맥 변수 초기값은 슬라이스 시작 때 initValue 표와 QP로 정한다.',
+          desc: '이진 결정(bin)을 산술 복호한다. 문맥 변수마다 갱신 속도가 다른 두 확률 추정치(pStateIdx0, pStateIdx1)를 두고, 문맥별 `shiftIdx`로 두 속도를 정한다. 문맥 변수 초기값은 슬라이스·타일의 첫 CTU(WPP면 타일 안 CTU 행의 첫 CTU도)에서 initValue 표와 슬라이스 QP로 정한다.',
           refs: [['9.3.4.3.2.2', 'State transition process', 40512], ['9.3.2.2', 'Initialization process for context variables', 31032]] },
         { name: '이진화', ko: 'binarization',
           desc: '다치 구문 요소를 truncated Rice, k차 Exp-Golomb, 고정 길이 등으로 bin 문자열로 바꾼다. bin마다 문맥 모델 복호와 바이패스(등확률) 복호 중 하나가 정해져 있다.',
           refs: [['9.3.3', 'Binarization process', 37827]] },
         { name: '잔차 부호화', ko: 'residual coding',
-          desc: '변환 블록마다 마지막 유효 계수 위치를 보낸 뒤, 계수 그룹 단위로 `sig_coeff_flag`, `abs_level_gtx_flag`, `par_level_flag`, `abs_remainder` 등을 읽는다. 문맥은 이웃 계수의 크기 합 등으로 고른다. 변환 생략 블록은 별도 구문을 쓴다.',
+          desc: '변환 블록마다 마지막 유효 계수 위치를 보낸 뒤, 계수 그룹 단위로 `sig_coeff_flag`, `abs_level_gtx_flag`, `par_level_flag`, `abs_remainder` 등을 읽는다. 문맥은 이웃 계수의 크기 합 등으로 고른다. 변환 생략 블록은 `sh_ts_residual_coding_disabled_flag`가 0이면 별도 구문을 쓴다.',
           refs: [['7.3.11.11', 'Residual coding syntax', 9194], ['9.3.4.2.8', 'Derivation process of ctxInc for the syntax element sig_coeff_flag', 40317]] },
         { name: 'Exp-Golomb · 고정 길이', ko: '헤더 부호',
           desc: '파라미터 집합·헤더의 구문 요소는 산술 부호화 없이 ue(v)·se(v) 지수 골롬 부호와 고정 길이 부호로 읽는다.',
           refs: [['9.2', 'Parsing process for k-th order Exp-Golomb codes', 30870]] },
         { name: '문맥 동기화 (WPP)', ko: 'entropy coding sync',
-          desc: 'CTU 행 시작 때 위 행의 지정 CTU 뒤 문맥 상태를 이어받는 동기화 과정이 있어 행 단위 병렬 복호를 돕는다.',
+          desc: '타일 안 CTU 행의 첫 CTU를 다 읽은 뒤 문맥 상태를 저장하고, 다음 행의 첫 CTU가 바로 위 CTU의 그 저장 값을 이어받는 동기화 과정이 있어 행 단위 병렬 복호를 돕는다.',
           refs: [['9.3.2.4', 'Synchronization process for context variables', 37783]] }
       ],
       ecm: '확률 추정 정밀도 확장, 다중 가설 확률 추정의 적응 가중치, 이전 인터 슬라이스로부터의 CABAC 초기화, Spatial CABAC tuning 등.'
