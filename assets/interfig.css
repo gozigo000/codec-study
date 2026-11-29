@@ -205,3 +205,53 @@ svg .qf-h4 { fill: color-mix(in srgb, var(--xf-a) 62%, var(--surface)); }
 .qf-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; margin: 6px 0; }
 @media (min-width: 560px) { .qf-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .qf-side .xf-cap { margin-top: 0; }
+
+/* 루프 필터 그림(루프 필터 카드) — 체인 흐름·판정 단계·샘플 줄·SAO 이웃·ALF 패치·가상 경계 */
+.lf-chain { margin: 0 0 18px; }
+.lf-steps-flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.lf-step { position: relative; margin: 0 0 18px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.lf-step:not(:last-child)::after { content: "↓"; position: absolute; left: 22px; bottom: -19px; color: var(--arrow); font-size: 0.95rem; line-height: 1; }
+.lf-sh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 4px; }
+.lf-sn { font-weight: 700; }
+.lf-cond { font-size: 0.85rem; color: var(--muted); }
+.lf-io { margin: 4px 0 0; font-size: 0.92rem; overflow-wrap: anywhere; }
+.lf-io .ov-k { display: inline-block; min-width: 2.8em; margin-right: 6px; }
+.lf-lanes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; }
+@media (min-width: 720px) { .lf-lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lf-lane { padding: 6px 8px; border: 1px dashed var(--block-stroke); border-radius: 8px; font-size: 0.88rem; background: var(--step-fill); overflow-wrap: anywhere; }
+.lf-lane.lf-cc { border-color: var(--xf-b); }
+.lf-verdict h4 { font-size: 1.15rem; }
+svg .lf-cur2 { fill: var(--xf-a); stroke: var(--fg); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .lf-edge { stroke: var(--warn-fg); stroke-width: 2; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
+svg .lf-before { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+svg .lf-bdot { fill: var(--muted); }
+svg .qf-cell.lf-nb { fill: color-mix(in srgb, var(--xf-b) 30%, var(--surface)); stroke: var(--xf-b); stroke-width: 2; }
+svg .qf-cell.lf-next { fill-opacity: 0.5; stroke-dasharray: 3 2; }
+svg .lf-padded { fill: var(--warn-bg); }
+svg .lf-used { fill: var(--fg); fill-opacity: 0.75; }
+svg .lf-vb { stroke: var(--warn-fg); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.lf-k-cur2 { background: var(--xf-a); border-radius: 50%; }
+.lf-k-before { background: repeating-linear-gradient(90deg, var(--muted) 0 4px, transparent 4px 7px); height: 4px; vertical-align: 3px; border: 0; }
+.lf-k-nb { background: color-mix(in srgb, var(--xf-b) 30%, var(--surface)); border: 2px solid var(--xf-b); }
+.lf-k-used { background: var(--fg); opacity: 0.75; border-radius: 50%; width: 8px; height: 8px; vertical-align: 0; }
+.lf-k-padded { background: var(--warn-bg); }
+.lf-k-vb { background: var(--warn-fg); height: 4px; vertical-align: 3px; border: 0; }
+
+/* AV2 루프 필터 그림 — 고른 샘플 테두리·특징 상자·탭 배치 칸·흐린 줄·작은 흐름 */
+svg .lf-vbox { fill: none; stroke: var(--warn-fg); stroke-width: 3; vector-effect: non-scaling-stroke; }
+svg .lf-box { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
+svg .lf-nb-cell { fill: color-mix(in srgb, var(--xf-b) 30%, var(--surface)); stroke: var(--xf-b); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .lf-off-cell { fill: var(--surface-2); stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.lf-k-box { background: none; border: 1.5px dashed var(--fg); }
+.xf-grid tr.dim th, .xf-grid tr.dim td { color: var(--muted); }
+.lf-mini .lf-step { margin-bottom: 14px; padding: 6px 10px; }
+.lf-mini .lf-step:not(:last-child)::after { bottom: -16px; }
+.lf-mini .lf-sh { margin-bottom: 0; }
+/* AV2 루프 필터 카드의 수 표 — 넓은 화면에서 수 칸이 근거 칩 칸에 밀려 숫자 중간에서 꺾이지 않게 */
+@media (min-width: 720px) {
+  #at-side + .sub-lead + .table-wrap :is(th, td:not([data-label="근거"])),
+  #at-dbfmult + .sub-lead + .table-wrap :is(th, td:not([data-label="근거"])),
+  #at-dbfwidth + .table-wrap :is(th, td:not([data-label="근거"])),
+  #at-ccso + .table-wrap :is(th, td:not([data-label="근거"])),
+  #at-pcw + .sub-lead + .table-wrap :is(th, td:not([data-label="근거"])) { white-space: nowrap; }
+}

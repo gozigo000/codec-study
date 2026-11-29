@@ -193,6 +193,7 @@ window.STUDY = {
 
     loopfilter: {
       title: '루프 필터 체인',
+      card: { href: 'loopfilter.html', label: '루프 필터 카드 보기 →' },
       ordered: true,
       chain: ['LMCS 역매핑', 'Deblocking', 'SAO', 'ALF · CC-ALF'],
       chainNote: '순서 정본: 8.8.1 — LMCS 켜짐 시 역매핑 → 디블로킹 → SAO → ALF',

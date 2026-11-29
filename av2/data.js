@@ -226,6 +226,7 @@ window.STUDY = {
 
     loopfilter: {
       title: '루프 필터 체인',
+      card: { href: 'loopfilter.html', label: '루프 필터 카드 보기 →' },
       ordered: true,
       chain: ['Deblocking', 'CDEF', 'CCSO', 'Loop restoration', 'GDF (루마)'],
       chainNote: '순서 정본: 7.2 — TIP 출력 프레임은 TIP 디블로킹만 거침',
@@ -234,16 +235,16 @@ window.STUDY = {
           desc: '평면·방향별 `apply_deblocking_filter`에 따라 모든 수직 경계를 거른 뒤 수평 경계를 거른다. 경계마다 필터 최대 폭과 적응 세기를 정하며, `allow_df_sub_pu`이면 예측 단위 안 서브블록 경계도 거른다.',
           refs: [['7.17', 'Deblocking filter process', 23767], ['7.17.3', 'Filter maximum width process', 24044], ['7.17.5', 'Adaptive filter strength process', 24088]] },
         { step: 2, name: 'CDEF (Constrained Directional Enhancement Filter)', ko: '방향성 강화 필터',
-          desc: '8×8 블록마다 주 방향을 찾아 그 방향을 따라 deringing 필터를 건다. 파라미터(`cdef_idx`)는 64×64 루마 블록마다 둔다. 변환 생략 블록에 쓸지는 CdefOnSkipTxfm이 정한다. 입력은 디블로킹된 CurrFrame, 출력은 CdefFrame이다.',
+          desc: '8×8 블록마다 주 방향을 찾아 그 방향을 따라 deringing 필터를 건다. 파라미터(`cdef_idx`)는 64×64 루마 블록마다 둔다. 잔차가 없는(skip) 블록에도 걸지는 CdefOnSkipTxfm과 프레임 플래그가 정한다. 입력은 디블로킹된 CurrFrame, 출력은 CdefFrame이다.',
           refs: [['7.18', 'CDEF process', 24311], ['7.18.2', 'CDEF direction process', 24429], ['7.18.3', 'CDEF filter process', 24509]] },
         { step: 3, name: 'CCSO (Cross Component Sample Offset)', ko: '교차 성분 샘플 오프셋',
-          desc: '디블로킹된 CurrFrame의 루마로 밝기 대역과 이웃 차이를 분류해 CdefFrame의 루마·크로마 샘플에 오프셋을 더한다. 블록마다 켜고 끈다.',
+          desc: '디블로킹된 CurrFrame의 루마(CDEF 전)로 밝기 대역과 이웃 차이를 분류해 CdefFrame의 루마·크로마 샘플에 오프셋을 더한다 — CDEF와 같은 입력에서 갈라져 CDEF 결과에 덧붙는다. 블록마다 켜고 끈다.',
           refs: [['7.19', 'CCSO process', 24627], ['7.19.1', 'Apply CCSO filter process', 24639]] },
         { step: 4, name: 'Loop restoration', ko: '루프 복원 필터',
           desc: '64 루마 줄 높이의 스트라이프 단위로, 복원 단위마다 RESTORE_WIENER_NONSEP(비분리 Wiener — 크로마는 루마 탭 포함) 또는 RESTORE_PC_WIENER(화소 분류 Wiener, 루마 전용)를 고른다. 입력은 CurrFrame·CdefFrame, 출력은 LrFrame이다.',
           refs: [['7.20', 'Loop restoration process', 24792], ['7.20.1', 'Loop restore block process', 24823], ['7.20.3', 'Non-separable Wiener filter process', 25010], ['7.20.4', 'Pixel classified Wiener filter process', 25155]] },
         { step: 5, name: 'GDF (Guided detail filter)', ko: '가이드 디테일 필터',
-          desc: 'loop restore block 과정 안에서 Wiener 다음에 루마에만 건다. 네 방향의 곡률을 추정하고 QP·참조 거리에 따른 표로 LrFrame 루마를 보정한다(`gdf_frame_enable`).',
+          desc: 'loop restore block 과정 안에서 Wiener 다음에 루마에만 건다. 입력은 Wiener 결과가 아니라 stripe 안 CdefFrame(밖은 CurrFrame)이며, 네 방향의 곡률과 이웃 차로 qindex·참조 거리별 오차 표를 찾아 그 보정값을 LrFrame 루마에 더한다(`gdf_frame_enable`).',
           refs: [['7.20.5', 'Apply GDF filter process', 25309], ['7.20.1', 'Loop restore block process', 24823]] },
         { name: 'Deblocking filter for TIP', ko: 'TIP 출력 프레임 전용',
           desc: 'TipFrameMode가 TIP_FRAME_AS_OUTPUT이면 위 체인 대신 `apply_deblocking_filter_tip`일 때 TIP 디블로킹만 하고 그 결과를 LrFrame으로 쓴다.',
@@ -251,8 +252,7 @@ window.STUDY = {
       ],
       vvc: {
         names: 'LMCS 역매핑 → Deblocking → SAO → ALF · CC-ALF',
-        diff: 'VVC는 LMCS 역매핑 → 디블로킹 → SAO → ALF(CC-ALF), AV2는 디블로킹 → CDEF → CCSO → Loop restoration → GDF다. CDEF와 GDF는 VVC에 대응 툴이 없다. CCSO는 SAO처럼 오프셋을 더하지만 루마로 분류해 두 성분을 함께 고친다. Loop restoration의 Wiener 필터는 블록별로 고른 필터를 건다는 점에서 ALF 자리와 닮았다. AV2에는 LMCS가 없다.',
-        check: 'CCSO↔SAO, Wiener↔ALF 대응은 기능 유사성에 따른 정리임'
+        diff: 'VVC는 LMCS 역매핑 → 디블로킹 → SAO → ALF(CC-ALF), AV2는 디블로킹 → CDEF → CCSO → Loop restoration → GDF다. CDEF와 GDF는 VVC에 대응 툴이 없다. CCSO는 SAO처럼 밴드·에지로 오프셋을 더하지만 분류를 CDEF 전 루마로 하고 루마·크로마 어느 평면에나 걸어, 같은 성분 오프셋(SAO 자리)과 교차 성분 보정(CC-ALF 자리)을 함께 맡는다. Loop restoration은 ALF 자리지만 복원 단위마다 유형을 고르고, 비분리 Wiener는 클리핑 없이 단위·프레임 계수를, PC Wiener는 4×4 분류로 첨부 표의 고정 필터를 쓴다(ALF 고정 필터 자리). 크로마 Wiener의 루마 탭도 교차 성분 필터다. AV2에는 LMCS가 없다. 행별 조문 대조는 루프 필터 카드의 VVC 대응 표에 있다.'
       }
     },
 
