@@ -1,0 +1,76 @@
+/* 툴 설명 옆 작은 그림 — card.js의 mini 훅이 그리는 틀과 {stage}.mini.js가 쓰는 도형 클래스(접두 mn-).
+   색은 study.css의 토큰만 써서 라이트·다크가 함께 바뀐다. 이 파일은 작은 그림이 있는 카드만 읽는다. */
+
+/* 틀: 그림 줄 · 그림 한 장 · 캡션 */
+/* width 0 + min-width 100%: 그림의 고정 폭이 바깥 칸의 최소 폭을 밀어 좁은 화면에서 넘치게 하지 않도록 한다. */
+.mn-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 14px; width: 0; min-width: 100%; margin: 10px 0 8px; }
+.mn-fig { flex: 0 1 300px; width: 300px; max-width: 100%; min-width: 0; margin: 0; }
+.mn-stage {
+  position: relative;
+  display: block; width: 100%;
+  margin: 0; padding: 0;
+  font: inherit; color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mn-stage:hover { border-color: var(--accent); }
+.mn-fig[data-steps="1"] .mn-stage { cursor: default; }
+.mn-fig[data-steps="1"] .mn-stage:hover { border-color: var(--border); }
+.mn-stage svg { display: block; width: 100%; height: auto; }
+.mn-state {
+  position: absolute; top: 6px; right: 6px;
+  padding: 3px 7px;
+  font-size: 12px; line-height: 1.2; font-weight: 600;
+  color: var(--muted); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 999px;
+  opacity: 0;
+}
+.mn-fig.mn-paused .mn-state { opacity: 1; }
+.mn-cap { margin-top: 4px; font-size: 0.82rem; line-height: 1.5; color: var(--muted); }
+.mn-cap b { color: var(--fg); }
+
+/* 장면 넘김 */
+.mn-stage [data-at] { transition: opacity 0.3s ease; }
+.mn-stage .mn-off { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .mn-stage [data-at] { transition: none; }
+}
+
+/* 도형 — 칸 */
+.mn-stage rect, .mn-stage circle, .mn-stage path, .mn-stage line { vector-effect: non-scaling-stroke; }
+.mn-c { fill: var(--block-fill); stroke: var(--block-stroke); stroke-width: 1; }   /* 블록 샘플 */
+.mn-r { fill: var(--surface-2); stroke: var(--block-stroke); stroke-width: 1; }    /* 참조 샘플 */
+.mn-a { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }      /* 쓰이는 것 */
+.mn-A { fill: var(--accent); stroke: var(--accent); stroke-width: 1.2; }           /* 지금 보는 것 */
+.mn-w { fill: var(--warn-bg); stroke: var(--warn-fg); stroke-width: 1.2; }         /* 둘째 갈래 */
+.mn-x { fill: none; stroke: var(--block-stroke); stroke-width: 1; stroke-dasharray: 2.5 2.5; }  /* 없는 샘플·빈 자리 */
+.mn-d { fill: var(--step-fill); stroke: var(--block-stroke); stroke-width: 1; }    /* 끝난 것 */
+.mn-sh { fill: var(--accent); stroke: none; }                                       /* 농도로 비중을 보이는 덮개 */
+.mn-pk { fill: none; stroke: var(--fg); stroke-width: 2; }                          /* 고른 샘플 테두리 */
+.mn-box { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+
+/* 도형 — 선·화살표·점 */
+.mn-l { fill: none; stroke: var(--arrow); stroke-width: 1.5; }
+.mn-la { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+.mn-lw { fill: none; stroke: var(--warn-fg); stroke-width: 1.8; }
+.mn-ld { stroke-dasharray: 4 3; }
+.mn-h { fill: var(--arrow); stroke: none; }
+.mn-ha { fill: var(--accent); stroke: none; }
+.mn-hw { fill: var(--warn-fg); stroke: none; }
+.mn-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+.mn-dotw { fill: var(--warn-fg); stroke: var(--surface); stroke-width: 1.5; }
+.mn-ax { fill: none; stroke: var(--block-stroke); stroke-width: 1; }
+
+/* 글자 — 13px 한 가지 크기(그림 폭이 280px 아래로 내려가지 않아 12px 밑으로 줄지 않는다) */
+.mn-stage text { font-size: 13px; fill: var(--fg); font-variant-numeric: tabular-nums; }
+.mn-stage text.mn-m { text-anchor: middle; }
+.mn-stage text.mn-e { text-anchor: end; }
+.mn-stage text.mn-mu { fill: var(--muted); }
+.mn-stage text.mn-ac { fill: var(--accent); font-weight: 700; }
+.mn-stage text.mn-wa { fill: var(--warn-fg); font-weight: 700; }
+.mn-stage text.mn-in { fill: var(--accent-fg); font-weight: 700; }
+.mn-stage text.mn-b { font-weight: 700; }

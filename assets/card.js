@@ -109,6 +109,64 @@
     }
   }
 
+  /* ---------- 작은 그림 (mini) ---------- */
+
+  // 툴(chain 단계·groups의 툴)에 mini: '키' 또는 ['키', …]가 있고 window.CARD_MINI(카드별 {stage}.mini.js)에 그 키가 있으면
+  // 설명 밑에 작은 그림을 둔다. 정의는 { title, cap, svg, steps, ms, rest } 또는 그것을 돌려주는 함수다.
+  // svg 안의 data-at="a"(a번 장면부터)·"a-b"(a~b번 장면만) 요소를 장면 번호에 맞춰 보이고 숨긴다. 스타일은 mini.css.
+  var MINI = window.CARD_MINI || null;
+
+  function miniHTML(keys) {
+    if (!MINI || !keys) { return ''; }
+    var h = [].concat(keys).map(function (k) {
+      var d = typeof MINI[k] === 'function' ? MINI[k]() : MINI[k];
+      if (!d || !d.svg) { return ''; }
+      var n = d.steps || 1;
+      return '<figure class="mn-fig" data-mini="' + esc(k) + '" data-steps="' + n + '" data-ms="' + (d.ms || 1100) +
+        '" data-rest="' + (d.rest == null ? n - 1 : d.rest) + '"><button type="button" class="mn-stage" aria-pressed="false" aria-label="' +
+        esc(d.title || k) + ' 그림' + (n > 1 ? ' — 누르면 멈춤·재생' : '') + '">' + d.svg +
+        '<span class="mn-state" aria-hidden="true">멈춤</span></button><figcaption class="mn-cap">' +
+        (d.title ? '<b>' + esc(d.title) + '</b> ' : '') + fmt(d.cap || '') + '</figcaption></figure>';
+    }).join('');
+    return h ? '<div class="mn-row">' + h + '</div>' : '';
+  }
+
+  // 장면 넘기기 — 화면에 보일 때만 돌고, 누르면 멈추거나 다시 돈다. 움직임 줄이기 설정이면 대표 장면에 서 있고 누를 때마다 한 장면씩 넘긴다.
+  function runMinis() {
+    var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    Array.prototype.forEach.call(document.querySelectorAll('.mn-fig'), function (fig) {
+      var n = +fig.getAttribute('data-steps'), ms = +fig.getAttribute('data-ms'), step = +fig.getAttribute('data-rest');
+      var btn = fig.querySelector('.mn-stage'), seen = !window.IntersectionObserver, paused = false, timer = null;
+      var parts = Array.prototype.map.call(fig.querySelectorAll('[data-at]'), function (el) {
+        var r = el.getAttribute('data-at').split('-');
+        return { el: el, a: +r[0], b: r.length > 1 ? +r[1] : n };
+      });
+      function show(k) {
+        step = k;
+        parts.forEach(function (p) { p.el.classList.toggle('mn-off', k < p.a || k > p.b); });
+      }
+      function tick() { show((step + 1) % n); timer = setTimeout(tick, step === n - 1 ? ms * 2.2 : ms); }
+      function sync() {
+        clearTimeout(timer);
+        timer = null;
+        if (!still && n > 1 && seen && !paused) { timer = setTimeout(tick, ms); }
+      }
+      show(step);
+      fig.__mini = { show: show, steps: n };
+      if (n < 2) { return; }
+      btn.addEventListener('click', function () {
+        if (still) { show((step + 1) % n); return; }
+        paused = !paused;
+        fig.classList.toggle('mn-paused', paused);
+        btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+        sync();
+      });
+      if (window.IntersectionObserver) {
+        new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; sync(); }).observe(fig);
+      } else { sync(); }
+    });
+  }
+
   /* ---------- 1. 한눈에 ---------- */
 
   // 구문 갈래 나무 — tree: {id, title, lead, nodes: [{cond, what, to, kids}]}. to는 같은 페이지 앵커(툴 칸)다.
@@ -136,7 +194,7 @@
             (t.ko ? ' <span class="ov-ko">' + fmt(t.ko) + '</span>' : '') + badgeHTML(t.check) + '</h4><p>' + fmt(t.text) + '</p>' +
             (t.links && t.links.length ? '<p class="ov-links">' + t.links.map(function (l) {
               return '<a href="' + esc(l.href) + '">' + esc(l.label) + '</a>';
-            }).join('') + '</p>' : '') + chipsHTML(t.refs) + '</article>';
+            }).join('') + '</p>' : '') + miniHTML(t.mini) + chipsHTML(t.refs) + '</article>';
         }).join('') + '</div></li>';
     }).join('') + '</ol>';
   }
@@ -171,7 +229,7 @@
           '<div><span class="ov-k">' + esc(lbLevel) + '</span><span class="ov-level">' + fmt(s.level) + '</span></div>' +
           (s.syntax && s.syntax.length ? '<div class="ov-syn"><span class="ov-k">' + esc(lbSyntax) + '</span>' + s.syntax.map(codeName).join(' ') + '</div>' : '') +
         '</div>' +
-        (s.note ? '<p class="ov-note">' + fmt(s.note) + '</p>' : '') + chipsHTML(s.refs) + '</li>';
+        (s.note ? '<p class="ov-note">' + fmt(s.note) + '</p>' : '') + miniHTML(s.mini) + chipsHTML(s.refs) + '</li>';
     });
     h += '</ol>';
     if (O.after) { h += '<p class="ov-after">' + fmt(O.after) + '</p>'; }
@@ -526,6 +584,7 @@
 
   renderHead();
   renderOverview();
+  runMinis();
   renderFigure();
   renderTrace();
   renderVvcMap();
