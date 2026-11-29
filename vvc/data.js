@@ -37,34 +37,34 @@ window.STUDY = {
       short: ['67모드', 'WAIP', 'MRL', 'ISP', 'MIP', 'PDPC', 'CCLM', 'palette', 'IBC', 'BDPCM'],
       concept: '같은 그림 안에서 이미 복원된 이웃 샘플로 현재 블록을 예측한다. 이웃 샘플을 한 방향으로 늘이는 방향성(각도) 예측, 평면·DC 같은 매끈한 예측, 휘도로 색차를 예측하는 성분 간 예측 등이 있다.',
       tools: [
-        { name: 'Planar · DC · Angular 2..66', ko: '67개 인트라 모드',
+        { name: 'Planar · DC · Angular 2..66', ko: '67개 인트라 모드', mini: ['planar', 'dc', 'angular', 'mpm'],
           desc: 'INTRA_PLANAR(0), INTRA_DC(1), 방향 모드 INTRA_ANGULAR2..66으로 모두 67개다. 루마 모드는 이웃 블록 모드로 만든 MPM 목록 또는 나머지 모드 인덱스로 부호화한다. 방향 모드는 참조 샘플을 각도에 따라 보간·외삽한다.',
           refs: [['8.4.2', 'Derivation process for luma intra prediction mode', 15706], ['8.4.5.2.11', 'Specification of INTRA_PLANAR intra prediction mode', 17550], ['8.4.5.2.12', 'Specification of INTRA_DC intra prediction mode', 17571], ['8.4.5.2.13', 'Specification of INTRA_ANGULAR2..INTRA_ANGULAR66 intra prediction modes', 17606]] },
-        { name: 'Wide-angle intra prediction (WAIP)', ko: '광각 인트라 예측',
+        { name: 'Wide-angle intra prediction (WAIP)', ko: '광각 인트라 예측', mini: 'wide',
           desc: '정사각이 아닌 블록에서, 긴 변 반대쪽 끝의 일부 방향 모드를 모드 번호에 65를 더하거나 67을 빼서 45°를 넘는 광각 모드로 바꾼다. 바꿀 범위는 가로세로 비(whRatio)로 정한다.',
           refs: [['8.4.5.2.7', 'Wide angle intra prediction mode mapping process', 17372]] },
-        { name: 'Multiple reference line (MRL)', ko: '다중 참조 줄',
+        { name: 'Multiple reference line (MRL)', ko: '다중 참조 줄', mini: 'mrl',
           desc: '`intra_luma_ref_idx`로 바로 옆 줄이 아닌 더 먼 참조 샘플 줄을 고른다. 루마에만 쓰며(크로마의 refIdx는 0) 일반 인트라 예측 과정이 그 줄로 참조 샘플을 만든다.',
           refs: [['7.4.12.5', 'Coding unit semantics', 14111], ['8.4.5.2.6', 'General intra sample prediction', 17290]] },
-        { name: 'Intra sub-partitions (ISP)', ko: '인트라 서브파티션',
+        { name: 'Intra sub-partitions (ISP)', ko: '인트라 서브파티션', mini: 'isp',
           desc: '루마 블록을 수평 또는 수직(`intra_subpartitions_split_flag`)으로 여러 서브파티션으로 나누고, 같은 인트라 모드로 서브파티션을 차례로 예측·복원해 앞 서브파티션의 복원값을 다음 예측의 참조로 쓴다.',
           refs: [['7.4.12.5', 'Coding unit semantics', 14111], ['8.4.5.1', 'General decoding process for intra blocks', 16097]] },
-        { name: 'Matrix-based intra prediction (MIP)', ko: '행렬 기반 인트라 예측',
+        { name: 'Matrix-based intra prediction (MIP)', ko: '행렬 기반 인트라 예측', mini: 'mip',
           desc: '경계 참조 샘플을 평균으로 줄인(downsampling) 벡터에 `intra_mip_mode`가 고른 가중 행렬을 곱해 축소 예측을 만들고, 이를 블록 크기로 업샘플링한다. `intra_mip_transposed_flag`로 입력 벡터를 전치한다.',
           refs: [['8.4.5.2.2', 'Matrix-based intra sample prediction', 16220], ['8.4.5.2.3', 'MIP boundary sample downsampling process', 16332], ['8.4.5.2.5', 'MIP prediction upsampling process', 17246]] },
-        { name: 'Position-dependent prediction combination (PDPC)', ko: '위치 의존 예측 보정',
+        { name: 'Position-dependent prediction combination (PDPC)', ko: '위치 의존 예측 보정', mini: 'pdpc',
           desc: '예측 샘플을 위·왼쪽 참조 샘플과 위치에 따라 줄어드는 가중치로 섞어 블록 가장자리의 불연속을 줄인다. planar·DC·일부 방향 모드에 적용된다.',
           refs: [['8.4.5.2.15', 'Position-dependent intra prediction sample filtering process', 18472]] },
-        { name: 'Cross-component linear model (CCLM)', ko: '성분 간 선형 모델',
+        { name: 'Cross-component linear model (CCLM)', ko: '성분 간 선형 모델', mini: 'cclm',
           desc: '복원된 루마를 다운샘플해 크로마를 a·루마 + b로 예측한다. 파라미터 a, b는 이웃 루마·크로마 참조 샘플로 복호기가 유도하며 INTRA_LT_CCLM·INTRA_L_CCLM·INTRA_T_CCLM은 위·왼쪽 중 어느 이웃을 쓰는지가 다르다.',
           refs: [['8.4.5.2.14', 'Specification of INTRA_LT_CCLM, INTRA_L_CCLM and INTRA_T_CCLM intra prediction mode', 18183], ['8.4.3', 'Derivation process for chroma intra prediction mode', 15863]] },
-        { name: 'Palette mode', ko: '팔레트 모드',
+        { name: 'Palette mode', ko: '팔레트 모드', mini: 'palette',
           desc: '블록을 대표 색 목록(팔레트)과 샘플별 색 인덱스로 표현한다. 팔레트는 이전 블록의 팔레트 예측자에서 재사용 항목을 고르고 새 항목을 더해 만들며, 색 인덱스는 run 복사로 부호화한다. 루마·크로마 모두에 쓴다.',
           refs: [['8.4.5.3', 'Decoding process for palette mode', 18568], ['7.3.11.6', 'Palette coding syntax', 8195]] },
-        { name: 'Intra block copy (IBC)', ko: '화면 내 블록 복사',
+        { name: 'Intra block copy (IBC)', ko: '화면 내 블록 복사', mini: 'ibc',
           desc: '같은 그림의 이미 복원된 영역을 블록 벡터(block vector)로 가리켜 복사한다. 별도 예측 모드(MODE_IBC)이며 블록 벡터는 공간·이력 기반 후보로 예측한다.',
           refs: [['8.6.1', 'General decoding process for coding units coded in IBC prediction mode', 25321], ['8.6.2', 'Derivation process for block vector components for IBC blocks', 25377]] },
-        { name: 'Block-based DPCM (BDPCM)', ko: '블록 차분 부호화',
+        { name: 'Block-based DPCM (BDPCM)', ko: '블록 차분 부호화', mini: 'bdpcm',
           desc: '인트라 블록에서 `intra_bdpcm_luma_flag`·`intra_bdpcm_chroma_flag`가 1이면 변환을 생략한 잔차를 수평 또는 수직 방향 차분으로 보낸다.',
           refs: [['7.4.3.4', 'Sequence parameter set RBSP semantics', 11102], ['7.4.12.5', 'Coding unit semantics', 14111]] }
       ],
@@ -77,40 +77,40 @@ window.STUDY = {
       short: ['merge(HMVP)', 'MMVD', 'AMVP·AMVR·SMVD', 'affine', 'SbTMVP', 'DMVR', 'BDOF', 'PROF', 'GPM', 'CIIP', 'BCW'],
       concept: '이미 복호된 다른 그림(참조 그림)에서 움직임 벡터만큼 옮긴 블록을 가져와 예측한다. 움직임 벡터는 이웃 블록의 벡터로 예측 후보를 만들고 차이만 보내며, 두 참조를 섞는 양방향 예측과 복호기 쪽에서 벡터를 다듬는 기법이 함께 쓰인다.',
       tools: [
-        { name: 'Merge mode', ko: '머지 모드',
+        { name: 'Merge mode', ko: '머지 모드', mini: ['merge', 'hmvp'],
           desc: '이웃 블록의 움직임 정보를 그대로 물려받고 후보 번호만 보낸다. 후보 목록은 공간 후보, 시간(collocated) 후보, 이력 기반(HMVP) 후보, 쌍평균 후보, 영벡터 후보로 채우며 최대 개수는 `MaxNumMergeCand`다.',
           refs: [['8.5.2.2', 'Derivation process for luma motion vectors for merge mode', 18953], ['8.5.2.6', 'Derivation process for history-based merging candidates', 19411], ['8.5.2.4', 'Derivation process for pairwise average merging candidate', 19237], ['8.5.2.11', 'Derivation process for temporal luma motion vector prediction', 19685]] },
-        { name: 'MMVD', ko: '움직임 벡터 차를 더한 머지',
+        { name: 'MMVD', ko: '움직임 벡터 차를 더한 머지', mini: 'mmvd',
           desc: '고른 머지 후보에 정해진 방향과 거리 표에서 고른 오프셋(merge MVD)을 더해 쓴다.',
           refs: [['8.5.2.7', 'Derivation process for merge motion vector difference', 19441]] },
-        { name: 'AMVP · AMVR · SMVD', ko: 'MV 예측 + 차분 전송',
+        { name: 'AMVP · AMVR · SMVD', ko: 'MV 예측 + 차분 전송', mini: ['amvp', 'amvr', 'smvd'],
           desc: 'MV 예측 후보 목록에서 하나를 고르고 움직임 벡터 차(MVD)를 보낸다. AMVR은 MVD 해상도를 블록마다 고르고, SMVD는 양방향 예측에서 L1 MVD를 L0 MVD의 대칭으로 두어 한쪽만 보낸다(참조 인덱스도 유도).',
           refs: [['8.5.2.9', 'Derivation process for motion vector predictor candidate list', 19561], ['8.3.5', 'Decoding process for symmetric motion vector difference reference indices', 15570], ['7.4.3.4', 'Sequence parameter set RBSP semantics', 11102]] },
-        { name: 'Affine motion', ko: '아핀 움직임 보상',
+        { name: 'Affine motion', ko: '아핀 움직임 보상', mini: ['affine', 'affmerge'],
           desc: '제어점 MV 2개(4-파라미터) 또는 3개(6-파라미터)로 블록 안 서브블록마다 MV를 유도해 회전·확대 같은 움직임을 표현한다. 이웃에서 물려받는 머지 후보·구성 후보와 AMVP 방식이 모두 있다.',
           refs: [['8.5.5.2', 'Derivation process for motion vectors and reference indices in subblock merge mode', 20496], ['8.5.5.9', 'Derivation process for motion vector arrays from affine control point motion vectors', 21740]] },
-        { name: 'SbTMVP', ko: '서브블록 시간 MV 예측',
+        { name: 'SbTMVP', ko: '서브블록 시간 MV 예측', mini: 'sbtmvp',
           desc: 'collocated 그림에서 서브블록 단위 움직임 정보를 가져오는 서브블록 머지 후보다.',
           refs: [['8.5.5.3', 'Derivation process for subblock-based temporal merging candidates', 20728]] },
-        { name: 'DMVR', ko: '복호기 측 MV 다듬기',
+        { name: 'DMVR', ko: '복호기 측 MV 다듬기', mini: 'dmvr',
           desc: '양방향 머지 블록에서 두 참조 블록 사이 SAD가 작아지도록 MV 쌍을 다듬는다. 복호기가 스스로 탐색하므로 추가 신호가 없다.',
           refs: [['8.5.3', 'Decoder-side motion vector refinement process', 19924], ['8.5.3.3', 'Sum of absolute differences calculation process', 20185]] },
-        { name: 'BDOF', ko: '양방향 광류',
+        { name: 'BDOF', ko: '양방향 광류', mini: 'bdof',
           desc: '양방향 예측 블록에서 두 예측 신호의 기울기(gradient)로 광류식을 세워 움직임 보정량을 구하고, 이를 샘플 보정값으로 바꿔 예측에 더한다.',
           refs: [['8.5.6.5', 'Bi-directional optical flow prediction process', 24564]] },
-        { name: 'PROF', ko: '광류 기반 예측 보정',
+        { name: 'PROF', ko: '광류 기반 예측 보정', mini: 'prof',
           desc: '아핀 서브블록 예측 뒤에 샘플별 MV 차이와 기울기로 보정값을 더해, 서브블록 하나에 MV 하나를 쓰는 근사 오차를 줄인다.',
           refs: [['8.5.6.4', 'Prediction refinement with optical flow process', 24530]] },
-        { name: 'GPM', ko: '기하 분할 모드',
+        { name: 'GPM', ko: '기하 분할 모드', mini: 'gpm',
           desc: '블록을 기하 직선으로 둘로 나눠 각 부분을 서로 다른 머지 후보로 예측하고, 경계를 가중 혼합한다.',
           refs: [['8.5.7', 'Decoding process for geometric partitioning mode inter blocks', 24871], ['8.5.7.2', 'Weighted sample prediction process for geometric partitioning mode', 24941]] },
-        { name: 'CIIP', ko: '인터·인트라 결합 예측',
+        { name: 'CIIP', ko: '인터·인트라 결합 예측', mini: 'ciip',
           desc: '머지 인터 예측과 planar 인트라 예측을 가중 평균한다.',
           refs: [['8.5.6.7', 'Weighted sample prediction process for combined merge and intra prediction', 24816]] },
-        { name: 'BCW · 명시적 가중 예측', ko: '양방향 가중치',
+        { name: 'BCW · 명시적 가중 예측', ko: '양방향 가중치', mini: 'bcw',
           desc: '양방향 예측의 두 신호를 CU 단위 가중치(`bcw_idx`)로 섞거나, 슬라이스 단위로 보낸 가중치·오프셋으로 명시적 가중 예측을 한다.',
           refs: [['8.5.6.6.2', 'Default weighted sample prediction process', 24686], ['8.5.6.6.3', 'Explicit weighted sample prediction process', 24744], ['7.3.8', 'Weighted prediction parameters syntax', 6223]] },
-        { name: '보간 필터 · RPR', ko: '분수 화소 보간',
+        { name: '보간 필터 · RPR', ko: '분수 화소 보간', mini: ['interp', 'rpr'],
           desc: '분수 위치 샘플을 루마 8탭, 크로마 4탭 보간 필터로 만든다. 참조 그림의 크기가 현재 그림과 다르면(reference picture resampling) 위치를 크기 비로 환산해 보간한다.',
           refs: [['8.5.6.3', 'Fractional sample interpolation process', 22141], ['8.5.6.3.2', 'Luma sample interpolation filtering process', 22277], ['8.5.6.3.4', 'Chroma sample interpolation process', 23686]] }
       ],
@@ -246,15 +246,17 @@ window.STUDY = {
   },
 
   bitstream: {
+    card: { href: 'bitstream.html', label: '비트스트림 카드 보기 →' },
     blocks: [
       { kind: 'para', text: '비트스트림은 NAL unit의 연속이다. 아래 상자는 바깥에서 안쪽으로 포함 관계를 나타낸다. 큰 단위(CVS → AU → PU)는 시간 축의 묶음이고, 그림 안에서는 서브픽처·슬라이스·타일·CTU가 공간 분할이다.' },
+      { kind: 'link', href: 'bitstream.html', label: '비트스트림 카드 보기 →' },
       { kind: 'tree', title: '시간 축 계층', nodes: [
         { name: 'Bitstream', desc: '하나 이상의 CVS로 이루어진 NAL unit 열.', refs: [['7.4.2.4.2', 'Order of AUs and their association to CVSs', 10676]], children: [
-          { name: 'CVS (coded video sequence)', desc: 'CVSS AU로 시작하는 AU 묶음. CVSS AU의 PU는 NoOutputBeforeRecoveryFlag가 1인 IRAP PU 또는 GDR PU다.', refs: [['7.4.2.4.2', 'Order of AUs and their association to CVSs', 10676]], children: [
+          { name: 'CVS (coded video sequence)', desc: 'CVSS AU로 시작하는 AU 묶음. CVSS AU의 PU는 모두 NoOutputBeforeRecoveryFlag가 1인 IRAP PU 또는 GDR PU다(GDR도 그 값이 1이어야 함).', refs: [['7.4.2.4.2', 'Order of AUs and their association to CVSs', 10676]], children: [
             { name: 'AU (access unit)', desc: '같은 출력 시각의 PU들을 nuh_layer_id 오름차순으로 묶은 단위. AUD가 있으면 AU의 첫 NAL unit이다.', refs: [['7.4.2.4.3', 'Order of PUs and their association to AUs', 10686]], children: [
               { name: 'PU (picture unit)', desc: '한 층의 그림 하나에 딸린 NAL unit 묶음 — PH와 그 그림의 VCL NAL unit(슬라이스)들, 관련 non-VCL NAL unit.', refs: [['7.4.2.4.4', 'Order of NAL units and coded pictures and their association to PUs', 10736]], cols: true, children: [
                 { name: 'PH (picture header)', desc: '그림 전체에 공통인 정보(참조 목록·루프 필터 사용 등). PH NAL unit으로 보내거나 슬라이스 헤더 안에 넣는다.', refs: [['7.4.3.8', 'Picture header structure semantics', 11975]] },
-                { name: 'Slice (VCL NAL unit)', desc: '슬라이스 헤더 + 슬라이스 데이터(CTU들). 복호 가능한 최소 전송 단위.', refs: [['7.4.8', 'Slice header semantics', 13267], ['7.4.12.1', 'General slice data semantics', 13811]] }
+                { name: 'Slice (VCL NAL unit)', desc: '슬라이스 헤더 + 슬라이스 데이터(CTU들). 슬라이스 하나는 NAL unit 하나에 통째로 담긴다.', refs: [['3', 'Definitions', 989], ['7.4.8', 'Slice header semantics', 13267], ['7.4.12.1', 'General slice data semantics', 13811]] }
               ] }
             ] }
           ] }
@@ -262,8 +264,8 @@ window.STUDY = {
       ] },
       { kind: 'tree', title: '그림 안의 공간 분할', nodes: [
         { name: 'Picture', desc: '하나의 복호 그림. 아래 분할은 서로 경계가 맞물린다(서브픽처 경계는 슬라이스 경계, 세로 슬라이스 경계는 타일 경계).', refs: [['6.3.1', 'Partitioning of pictures into subpictures, slices, and tiles', 1622]], children: [
-          { name: 'Subpicture', desc: '슬라이스 여러 개가 덮는 직사각 영역. 독립 추출·복호를 위한 단위.', children: [
-            { name: 'Slice', desc: '타일 여러 개, 또는 한 타일 안의 연속 CTU 행(래스터 스캔 모드 / 직사각 모드). 그래서 타일과의 포함 관계는 양쪽 모두 가능하다.', children: [
+          { name: 'Subpicture', desc: '슬라이스 하나 이상이 함께 덮는 직사각 영역. `sps_subpic_treated_as_pic_flag`가 1이면 서브픽처 부분 비트스트림 추출(C.7)의 대상이 될 수 있다.', refs: [['6.3.1', 'Partitioning of pictures into subpictures, slices, and tiles', 1632], ['C.7', 'Subpicture sub-bitstream extraction process', 42587]], children: [
+            { name: 'Slice', desc: '정수 개의 온전한 타일, 또는 한 타일 안의 정수 개 연속 CTU 행. 래스터 스캔 슬라이스 모드는 타일 래스터 순서의 타일들만, 직사각 슬라이스 모드는 두 꼴 모두 가능하다. 그래서 타일과의 포함 관계는 양쪽 모두 가능하다.', refs: [['6.3.1', 'Partitioning of pictures into subpictures, slices, and tiles', 1628], ['6.3.1', 'Partitioning of pictures into subpictures, slices, and tiles', 1630]], children: [
               { name: 'Tile', desc: 'CTU 행·열 격자로 나눈 직사각 영역. 타일 안 CTU는 래스터 순서.', children: [
                 { name: 'CTU → CU → TU', desc: 'CTU를 QT+MTT로 나눈 잎이 CU, CU 안의 변환 단위가 TU.', refs: [['6.3.2', 'Block, quadtree and multi-type tree structures', 1664]] }
               ] }
@@ -285,7 +287,7 @@ window.STUDY = {
         { cells: ['SEI', '복호에 필수는 아닌 부가 정보(시간·HRD·표시 등) 메시지.'], refs: [['7.4.3.9', 'Supplemental enhancement information RBSP semantics', 12305]] },
         { cells: ['AUD', 'AU 경계를 표시(있으면 AU의 첫 NAL unit).'], refs: [['7.4.3.10', 'AU delimiter RBSP semantics', 12309]] },
         { cells: ['EOS · EOB', '시퀀스 끝 · 비트스트림 끝 표시.'], refs: [['7.4.3.11', 'End of sequence RBSP semantics', 12328], ['7.4.3.12', 'End of bitstream RBSP semantics', 12336]] },
-        { cells: ['FD (filler data)', '비트율 맞춤용 채움 데이터.'], refs: [['7.4.3.13', 'Filler data RBSP semantics', 12340]] }
+        { cells: ['FD (filler data)', '0xFF 바이트로 채우는 데이터. 규범 복호 과정이 없다.'], refs: [['7.4.3.13', 'Filler data RBSP semantics', 12340]] }
       ] }
     ]
   },
@@ -309,10 +311,10 @@ window.STUDY = {
       { cells: ['sub-bitstream extraction process', '목표 OLS·TemporalId에 속하지 않는 NAL unit을 지워 부분 비트스트림을 만드는 과정.'] },
       { cells: ['IRAP picture', '임의 접근 시작점이 되는 그림(IDR·CRA). 같은 층의 다른 그림을 참조하지 않는다.'] },
       { cells: ['IDR picture', 'RASL 그림을 갖지 않는 IRAP. IDR_N_LP는 leading picture가 없고, IDR_W_RADL은 RADL만 가질 수 있다.'] },
-      { cells: ['CRA picture', 'leading picture를 가질 수 있는 IRAP. 여기서 시작하면 RASL 그림은 복호하지 않는다.'] },
+      { cells: ['CRA picture', 'leading picture를 가질 수 있는 IRAP. NoOutputBeforeRecoveryFlag가 1이면(예: 여기서 복호를 시작) 딸린 RASL 그림은 출력하지 않는다 — 없는 그림을 참조할 수 있어 바르게 복호되지 않을 수 있다.'] },
       { cells: ['GDR picture', '여러 그림에 걸쳐 점진적으로 화면을 갱신해 임의 접근을 가능하게 하는 시작 그림.'] },
       { cells: ['leading picture', '출력 순서로는 관련 IRAP보다 앞이고 복호 순서로는 뒤인 그림(RASL·RADL).'] },
-      { cells: ['RASL picture', 'IRAP 이전 그림을 참조할 수 있는 leading picture. CRA에서 임의 접근 시 건너뛴다.'] },
+      { cells: ['RASL picture', 'CRA에 딸린 leading picture. 비트스트림에 없는 그림을 참조할 수 있어, 그 CRA의 NoOutputBeforeRecoveryFlag가 1이면(CRA에서 임의 접근) 출력하지 않는다.'] },
       { cells: ['RADL picture', 'IRAP 이전 그림을 참조하지 않아 임의 접근 때도 복호 가능한 leading picture.'] },
       { cells: ['trailing picture', '출력 순서와 복호 순서 모두 관련 IRAP 뒤인 그림.'] },
       { cells: ['STSA picture', '시간 sublayer를 단계적으로 올릴 수 있는 전환점 그림.'] },

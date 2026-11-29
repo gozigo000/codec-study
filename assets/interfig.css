@@ -400,3 +400,66 @@ svg .en-tileb { stroke: var(--fg); stroke-width: 2.5; vector-effect: non-scaling
 .en-k-endW { background: var(--xf-ab); width: 5px; border-color: var(--xf-ab); }
 .xf-grid tr.en-sbrow th, .xf-grid tr.en-sbrow td { background: var(--surface-2); }
 .xf-grid tr.en-decrow td:nth-child(3) { color: color-mix(in srgb, var(--xf-b) 70%, var(--fg)); }
+
+/* 비트스트림 그림(VVC 비트스트림 카드) — 바이트 칩·헤더 bit 칸·NAL 칩·CVS/AU/PU 상자·추출 격자 */
+.bs-bytes { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.bs-b { display: inline-block; min-width: 2.1em; padding: 2px 3px; text-align: center; font-size: 0.82rem; line-height: 1.35;
+  border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--fg); }
+.bs-b-n0 { background: color-mix(in srgb, var(--xf-a) 14%, var(--surface)); }
+.bs-b-n1 { background: color-mix(in srgb, var(--xf-ab) 14%, var(--surface)); }
+.bs-b-pick { border-color: var(--fg); font-weight: 700; }
+.bs-b-sc, .bs-k-sc { background: var(--surface-2); color: var(--muted); border-style: dashed; }
+.bs-b-zb, .bs-k-zb { background: var(--surface-2); color: var(--muted); border-style: dotted; }
+.bs-b-tz, .bs-k-tz { background: none; color: var(--muted); border-style: dotted; opacity: 0.75; }
+.bs-b-hdr, .bs-k-hdr { background: var(--accent-soft); border-color: var(--accent); }
+.bs-b-epb, .bs-k-epb { background: color-mix(in srgb, var(--xf-b) 35%, var(--surface)); border-color: var(--xf-b); font-weight: 700; }
+.bs-b-bad, .bs-k-bad { box-shadow: inset 0 -3px 0 var(--warn-fg); background: var(--warn-bg); color: var(--warn-fg); }
+.bs-b-stop, .bs-k-stop { border: 2px solid var(--xf-ab); }
+.bs-b-czw, .bs-k-czw { color: var(--muted); border-style: dashed; }
+.bs-k-n0 { background: color-mix(in srgb, var(--xf-a) 14%, var(--surface)); }
+.bs-k-pick { border: 2px solid var(--fg); }
+.bs-bits { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; max-width: 34rem; margin: 6px 0 2px; }
+.bs-bitlab { overflow: hidden; padding: 2px 2px; font-size: 0.78rem; text-align: center; white-space: nowrap; text-overflow: ellipsis; color: var(--block-sub);
+  border-bottom: 2px solid var(--block-stroke); }
+.bs-bit { padding: 4px 0; text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); }
+.bs-g0, .bs-g1 { background: var(--surface-2); }
+.bs-g2 { background: color-mix(in srgb, var(--xf-a) 16%, var(--surface)); }
+.bs-g3 { background: color-mix(in srgb, var(--xf-b) 18%, var(--surface)); }
+.bs-g4 { background: color-mix(in srgb, var(--xf-ab) 16%, var(--surface)); }
+.bs-byte2 { box-shadow: -2px 0 0 var(--fg); }
+.bs-units { display: grid; gap: 8px; margin: 6px 0 4px; }
+.bs-cvs, .bs-orphan { padding: 4px 8px 8px; border: 2px solid var(--block-stroke); border-radius: 10px; background: var(--surface); }
+.bs-orphan { border-color: var(--warn-fg); }
+.bs-au { margin-top: 6px; padding: 2px 6px 6px; border: 1.5px dashed var(--block-stroke); border-radius: 8px; background: var(--bg); }
+.bs-pu { display: inline-flex; flex-direction: column; vertical-align: top; max-width: 100%; padding: 2px 5px 5px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); }
+.bs-pu.bs-clvss, .bs-k-clvss { border: 2.5px solid var(--xf-a); }
+.bs-gh { margin: 0 0 3px; font-size: 0.8rem; font-weight: 700; color: var(--block-sub); overflow-wrap: anywhere; }
+.bs-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; }
+.bs-nal { display: inline-flex; align-items: baseline; gap: 3px; padding: 2px 6px; font-size: 0.82rem; line-height: 1.4; white-space: nowrap;
+  border: 1px solid var(--block-stroke); border-radius: 6px; background: var(--surface); color: var(--fg); }
+.bs-nal-i { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bs-k-irap { background: color-mix(in srgb, var(--xf-a) 30%, var(--surface)); border-color: var(--xf-a); }
+.bs-k-gdr { background: color-mix(in srgb, var(--xf-ab) 30%, var(--surface)); border-color: var(--xf-ab); }
+.bs-k-vcl { background: color-mix(in srgb, var(--xf-a) 10%, var(--surface)); }
+.bs-k-ph { background: var(--map-bg); border-color: var(--map-border); }
+.bs-k-ps { background: color-mix(in srgb, var(--xf-b) 22%, var(--surface)); border-color: var(--xf-b); }
+.bs-k-sei { background: var(--surface-2); border-style: dashed; }
+.bs-k-delim { background: var(--surface-2); }
+.bs-k-fd { background: var(--surface); border-style: dotted; }
+.bs-k-rsv { background: var(--surface); color: var(--muted); }
+.bs-nal.bs-bad { outline: 2px solid var(--warn-fg); }
+.bs-nal.bs-sel, .bs-k-sel { outline: 3px solid var(--accent); outline-offset: 1px; font-weight: 700; }
+.bs-nal.bs-sel2 { outline: 2px dashed var(--accent); outline-offset: 1px; }
+.bs-nal.bs-r-pps, .bs-k-pps { box-shadow: 0 0 0 3px color-mix(in srgb, var(--xf-b) 70%, transparent); font-weight: 700; }
+.bs-nal.bs-r-sps, .bs-k-sps { box-shadow: 0 0 0 3px color-mix(in srgb, var(--xf-a) 70%, transparent); font-weight: 700; }
+.bs-nal.bs-r-vps, .bs-k-vps { box-shadow: 0 0 0 3px color-mix(in srgb, var(--xf-ab) 70%, transparent); font-weight: 700; }
+.bs-nal.bs-r-aps, .bs-k-aps { box-shadow: 0 0 0 3px var(--map-border); font-weight: 700; }
+.bs-nal.bs-r-pps::after { content: "PPS"; }
+.bs-nal.bs-r-sps::after { content: "SPS"; }
+.bs-nal.bs-r-vps::after { content: "VPS"; }
+.bs-nal.bs-r-aps::after { content: "APS"; }
+.bs-nal[class*="bs-r-"]::after { margin-left: 2px; font-size: 0.75rem; color: var(--muted); }
+.xf-grid.bs-grid td { min-width: 3.2em; vertical-align: top; white-space: normal; }
+.bs-x { display: inline-block; margin: 1px; padding: 1px 4px; font-size: 0.8rem; border: 1px solid var(--block-stroke); border-radius: 4px; white-space: nowrap; }
+.bs-x.bs-gone, .bs-k-gone { opacity: 0.45; text-decoration: line-through; border-style: dashed; }
+.bs-x sub { font-size: 0.75rem; margin-left: 1px; }

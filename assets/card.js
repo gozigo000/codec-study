@@ -1,6 +1,6 @@
 /* 툴 카드 페이지 공용 동작 — 한 단계의 툴을 다섯 부분(한눈에·개념 그림·규격 추적·VVC 대응·확인 문제)으로 보인다.
    페이지마다 읽는 것: window.STUDY(그 코덱 전체 지도 data.js — 단계 이름과 카드 경로), window.CARD(카드 데이터),
-   window.CARD_FIG(그림 엔진, 있으면). refs는 [절 번호, 절 제목, md 행, 그 행에 있어야 할 낱말(선택), 문서 키(선택)]이며
+   window.CARD_FIG(그림 엔진, 있으면), window.Mini·window.MINI_DEFS(작은 그림 장치와 정의, 있으면). refs는 [절 번호, 절 제목, md 행, 그 행에 있어야 할 낱말(선택), 문서 키(선택)]이며
    문서 키가 없으면 그 코덱 규격서다. 문서 키가 첨부 파일(docs의 file: true)을 가리키면 refs는
    [그 파일을 가리키는 규격 절, 파일 안 header 이름, 파일 행, 그 행의 표 이름, 문서 키]이고 칩은 `파일 · header · L행`으로 보이고 복사된다.
    한눈에(overview)는 단계 줄(chain) 대신 또는 함께 구문 갈래 나무(tree)와 툴 묶음(groups — 툴마다 앵커 id)을 쓸 수 있고,
@@ -93,10 +93,11 @@
     var bar = $('stagebar');
     if (bar) {
       var h = '<span class="sb-label">단계</span>';
-      STAGE_ORDER.forEach(function (id) {
-        var st = S.stages && S.stages[id];
-        if (!st) { return; }
-        var name = st.title;
+      // 비트스트림 구조는 복호 단계가 아니라 지도의 별도 블록이므로 맨 앞에 따로 넣는다.
+      ['bitstream'].concat(STAGE_ORDER).forEach(function (id) {
+        var st = id === 'bitstream' ? S.bitstream : (S.stages && S.stages[id]);
+        if (!st || (id === 'bitstream' && !st.card && C.stage !== id)) { return; }
+        var name = st.title || '비트스트림';
         if (id === C.stage) {
           h += '<span class="sb-item cur" aria-current="page">' + esc(name) + '</span>';
         } else if (st.card) {
@@ -111,60 +112,16 @@
 
   /* ---------- 작은 그림 (mini) ---------- */
 
-  // 툴(chain 단계·groups의 툴)에 mini: '키' 또는 ['키', …]가 있고 window.CARD_MINI(카드별 {stage}.mini.js)에 그 키가 있으면
-  // 설명 밑에 작은 그림을 둔다. 정의는 { title, cap, svg, steps, ms, rest } 또는 그것을 돌려주는 함수다.
-  // svg 안의 data-at="a"(a번 장면부터)·"a-b"(a~b번 장면만) 요소를 장면 번호에 맞춰 보이고 숨긴다. 스타일은 mini.css.
-  var MINI = window.CARD_MINI || null;
-
+  // 툴(chain 단계·groups의 툴)에 mini: '키' 또는 ['키', …]가 있고 이 단계의 그림 정의({stage}.mini.js)에 그 키가 있으면
+  // 이름 바로 밑, 설명보다 먼저 작은 그림을 둔다. 틀과 장면 넘김은 mini.js(window.Mini), 스타일은 mini.css.
+  // 그림이 있으면 그림 줄과 나머지 글(.mn-text)을 .mn-split으로 묶어, 폭이 되면 그림을 글 왼쪽에 둔다.
   function miniHTML(keys) {
-    if (!MINI || !keys) { return ''; }
-    var h = [].concat(keys).map(function (k) {
-      var d = typeof MINI[k] === 'function' ? MINI[k]() : MINI[k];
-      if (!d || !d.svg) { return ''; }
-      var n = d.steps || 1;
-      return '<figure class="mn-fig" data-mini="' + esc(k) + '" data-steps="' + n + '" data-ms="' + (d.ms || 1100) +
-        '" data-rest="' + (d.rest == null ? n - 1 : d.rest) + '"><button type="button" class="mn-stage" aria-pressed="false" aria-label="' +
-        esc(d.title || k) + ' 그림' + (n > 1 ? ' — 누르면 멈춤·재생' : '') + '">' + d.svg +
-        '<span class="mn-state" aria-hidden="true">멈춤</span></button><figcaption class="mn-cap">' +
-        (d.title ? '<b>' + esc(d.title) + '</b> ' : '') + fmt(d.cap || '') + '</figcaption></figure>';
-    }).join('');
-    return h ? '<div class="mn-row">' + h + '</div>' : '';
+    return window.Mini && keys ? window.Mini.html(keys, C.stage, fmt) : '';
   }
 
-  // 장면 넘기기 — 화면에 보일 때만 돌고, 누르면 멈추거나 다시 돈다. 움직임 줄이기 설정이면 대표 장면에 서 있고 누를 때마다 한 장면씩 넘긴다.
-  function runMinis() {
-    var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    Array.prototype.forEach.call(document.querySelectorAll('.mn-fig'), function (fig) {
-      var n = +fig.getAttribute('data-steps'), ms = +fig.getAttribute('data-ms'), step = +fig.getAttribute('data-rest');
-      var btn = fig.querySelector('.mn-stage'), seen = !window.IntersectionObserver, paused = false, timer = null;
-      var parts = Array.prototype.map.call(fig.querySelectorAll('[data-at]'), function (el) {
-        var r = el.getAttribute('data-at').split('-');
-        return { el: el, a: +r[0], b: r.length > 1 ? +r[1] : n };
-      });
-      function show(k) {
-        step = k;
-        parts.forEach(function (p) { p.el.classList.toggle('mn-off', k < p.a || k > p.b); });
-      }
-      function tick() { show((step + 1) % n); timer = setTimeout(tick, step === n - 1 ? ms * 2.2 : ms); }
-      function sync() {
-        clearTimeout(timer);
-        timer = null;
-        if (!still && n > 1 && seen && !paused) { timer = setTimeout(tick, ms); }
-      }
-      show(step);
-      fig.__mini = { show: show, steps: n };
-      if (n < 2) { return; }
-      btn.addEventListener('click', function () {
-        if (still) { show((step + 1) % n); return; }
-        paused = !paused;
-        fig.classList.toggle('mn-paused', paused);
-        btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-        sync();
-      });
-      if (window.IntersectionObserver) {
-        new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; sync(); }).observe(fig);
-      } else { sync(); }
-    });
+  function withMini(keys, body) {
+    var m = miniHTML(keys);
+    return m ? '<div class="mn-split">' + m + '<div class="mn-text">' + body + '</div></div>' : body;
   }
 
   /* ---------- 1. 한눈에 ---------- */
@@ -191,10 +148,10 @@
         '<span class="ov-name">' + fmt(g.name) + '</span>' + (g.ko ? '<span class="ov-ko">' + fmt(g.ko) + '</span>' : '') + '</h3>' +
         (g.lead ? '<p class="ov-note">' + fmt(g.lead) + '</p>' : '') + '<div class="ov-tools">' + g.tools.map(function (t) {
           return '<article class="ov-tool" id="' + esc(t.id) + '" aria-labelledby="' + esc(t.id) + '-h"><h4 class="ov-tname" id="' + esc(t.id) + '-h">' + fmt(t.name) +
-            (t.ko ? ' <span class="ov-ko">' + fmt(t.ko) + '</span>' : '') + badgeHTML(t.check) + '</h4><p>' + fmt(t.text) + '</p>' +
+            (t.ko ? ' <span class="ov-ko">' + fmt(t.ko) + '</span>' : '') + badgeHTML(t.check) + '</h4>' + withMini(t.mini, '<p>' + fmt(t.text) + '</p>' +
             (t.links && t.links.length ? '<p class="ov-links">' + t.links.map(function (l) {
               return '<a href="' + esc(l.href) + '">' + esc(l.label) + '</a>';
-            }).join('') + '</p>' : '') + miniHTML(t.mini) + chipsHTML(t.refs) + '</article>';
+            }).join('') + '</p>' : '') + chipsHTML(t.refs)) + '</article>';
         }).join('') + '</div></li>';
     }).join('') + '</ol>';
   }
@@ -223,13 +180,13 @@
       h += '<li class="ov-step' + (s.branch ? ' branch' : '') + '">' +
         '<div class="ov-head"><span class="ov-no" aria-hidden="true">' + (s.branch ? '⤷' : no) + '</span>' +
         '<span class="ov-name">' + fmt(s.name) + '</span>' + (s.ko ? '<span class="ov-ko">' + fmt(s.ko) + '</span>' : '') +
-        badgeHTML(s.check) + '</div>' +
+        badgeHTML(s.check) + '</div>' + withMini(s.mini,
         '<div class="ov-grid">' +
           '<div><span class="ov-k">' + esc(lbSplits) + '</span>' + fmt(s.splits) + '</div>' +
           '<div><span class="ov-k">' + esc(lbLevel) + '</span><span class="ov-level">' + fmt(s.level) + '</span></div>' +
           (s.syntax && s.syntax.length ? '<div class="ov-syn"><span class="ov-k">' + esc(lbSyntax) + '</span>' + s.syntax.map(codeName).join(' ') + '</div>' : '') +
         '</div>' +
-        (s.note ? '<p class="ov-note">' + fmt(s.note) + '</p>' : '') + miniHTML(s.mini) + chipsHTML(s.refs) + '</li>';
+        (s.note ? '<p class="ov-note">' + fmt(s.note) + '</p>' : '') + chipsHTML(s.refs)) + '</li>';
     });
     h += '</ol>';
     if (O.after) { h += '<p class="ov-after">' + fmt(O.after) + '</p>'; }
@@ -584,7 +541,7 @@
 
   renderHead();
   renderOverview();
-  runMinis();
+  if (window.Mini) { window.Mini.run($('overview-body')); }
   renderFigure();
   renderTrace();
   renderVvcMap();

@@ -1,5 +1,6 @@
 /* 코덱 학습 페이지 공용 동작 — 블록도 렌더·패널·칩 복사·비트스트림 구조·용어 검색.
-   코덱별 내용은 각 폴더의 data.js가 window.STUDY로 넘긴다. file://로 열어도 동작하도록
+   코덱별 내용은 각 폴더의 data.js가 window.STUDY로 넘긴다. 작은 그림 장치(mini.js)와 정의가 실린 페이지에서는
+   툴의 mini 필드로 그림을 붙인다. file://로 열어도 동작하도록
    fetch·module을 쓰지 않는다. */
 (function () {
   'use strict';
@@ -407,6 +408,7 @@
       if (b.getAttribute('data-stage')) { b.setAttribute('aria-pressed', 'false'); }
     });
     var panel = document.getElementById('panel');
+    haltMinis();
     if (panel && panelEmptyHTML !== null) { panel.innerHTML = panelEmptyHTML; }
     placePanel();
     if (history.replaceState) { history.replaceState(null, '', '#map'); }
@@ -420,13 +422,18 @@
 
   /* ---------- 패널 ---------- */
 
-  function toolHTML(t) {
+  // 툴에 mini: '키' 또는 ['키', …]가 있고 그 단계의 작은 그림 정의가 실려 있으면(mini.js·{stage}.mini.js) 이름 바로 밑,
+  // 설명보다 먼저 그림을 둔다. 그림 줄과 글(.mn-text)을 .mn-split으로 묶어 폭이 되면 그림이 글 왼쪽에 온다(mini.css).
+  function toolHTML(t, stageId) {
+    var mini = window.Mini && t.mini ? window.Mini.html(t.mini, stageId, fmt) : '';
     var h = '<div class="tool">';
     h += '<div>' + (t.step ? '<span class="step-no">' + esc(t.step) + '</span>' : '') +
       '<span class="tool-name">' + fmt(t.name) + '</span>' +
       (t.ko ? '<span class="tool-ko">' + fmt(t.ko) + '</span>' : '') + badgeHTML(t.check) + '</div>';
+    if (mini) { h += '<div class="mn-split">' + mini + '<div class="mn-text">'; }
     h += '<p>' + fmt(t.desc) + '</p>';
     h += chipsHTML(t.refs);
+    if (mini) { h += '</div></div>'; }
     h += '</div>';
     return h;
   }
@@ -442,7 +449,7 @@
       h += '<h4 class="sec-label">이 단계가 하는 일</h4><p class="concept">' + fmt(st.concept) + '</p>';
     }
     h += '<h4 class="sec-label">' + esc(S.codecLabel) + '의 툴' + (st.ordered ? ' (적용 순서대로)' : '') + '</h4>';
-    h += st.tools.map(toolHTML).join('');
+    h += st.tools.map(function (t) { return toolHTML(t, id); }).join('');
     if (st.ecm) {
       h += '<h4 class="sec-label">ECM에서 더해진 것</h4><p class="ecm">' + fmt(st.ecm) + '</p>';
     }
@@ -457,6 +464,12 @@
 
   var current = null;
 
+  // 패널의 작은 그림은 패널을 채울 때 돌리고, 패널을 비우거나 다른 단계로 바꾸기 전에 멈춘다(접힌 단계에서는 타이머가 없다).
+  var stopMinis = null;
+  function haltMinis() {
+    if (stopMinis) { stopMinis(); stopMinis = null; }
+  }
+
   function selectStage(id, user) {
     if (STAGE_IDS.indexOf(id) < 0) { return; }
     current = id;
@@ -467,9 +480,11 @@
     });
     var panel = document.getElementById('panel');
     if (panelEmptyHTML === null) { panelEmptyHTML = panel.innerHTML; }
+    haltMinis();
     panel.innerHTML = panelHTML(id);
     panel.scrollTop = 0;
     placePanel();
+    if (window.Mini) { stopMinis = window.Mini.run(panel); }
     if (user) {
       if (history.replaceState) { history.replaceState(null, '', '#' + id); }
       if (isFlow()) { scrollToItem(id, smooth()); }
